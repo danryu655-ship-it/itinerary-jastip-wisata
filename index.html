@@ -242,6 +242,22 @@ body.dark #planModal .pm-box{background:#123a5c;color:#e0f2fe}
 .plan-opt.ai{border:2px solid #f59e0b}
 body.dark .plan-opt{background:#0e3a5c;color:#e0f2fe;border-color:#0369a1}
 body.dark .plan-opt .muted{color:#a5c8e0}
+
+/* anti-geser horizontal mobile — samakan perbaikan aplikasi (29 Nov) */
+html,body{overflow-x:hidden}
+@media(max-width:600px){
+.navbar{overflow-x:visible;width:calc(100vw - 20px);padding:6px;gap:2px}
+.navbar button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;font-size:11px;line-height:1.25;white-space:normal;text-align:center}
+.navbar button .nav-ic{font-size:18px;line-height:1;display:block}
+.navbar button .nav-lb{font-size:11px;line-height:1.25;display:block;overflow-wrap:break-word}
+.navbar button.nav-logo{flex:0 0 auto;padding:4px 6px}
+.navbar button.nav-logo .logo-img{width:30px;height:30px;flex:none}
+.navbar button#langBtnNav{flex:0 0 auto;padding:8px 6px}
+.trip-head{flex-direction:column;align-items:stretch;gap:8px}
+.trip-head>div{min-width:0;width:100%}
+.trip-pills{width:100%}
+.trip-title{overflow-wrap:break-word}
+}
 </style>
 </head>
 <body>
@@ -429,7 +445,7 @@ function priLabel(p){return {Normal:t('pri_normal'),Penting:t('pri_penting'),Waj
 function fmtDate(ds){let d=new Date(ds+'T00:00:00');if(isNaN(d))return ds;return d.toLocaleDateString(lang==='en'?'en-US':'id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
 function fmtDateShort(ds){let d=new Date(ds+'T00:00:00');if(isNaN(d))return ds;return d.toLocaleDateString(lang==='en'?'en-US':'id-ID',{day:'numeric',month:'short'})}
 function destField(d,f){return (lang==='en'&&d[f+'_en'])?d[f+'_en']:d[f]}
-function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'))});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.placeholder=t(el.getAttribute('data-i18n-ph'))});let lb=document.getElementById('langBtn');if(lb)lb.textContent=lang==='id'?'🌐 EN':'🌐 ID';let ln=document.getElementById('langBtnNav');if(ln)ln.textContent=lang==='id'?'🌐 EN':'🌐 ID';let tb=document.getElementById('themeBtn');if(tb)tb.textContent=document.body.classList.contains('dark')?t('theme_light'):t('theme_dark');let nt=document.getElementById('noteText');if(nt)nt.innerHTML=t('note');let od=document.getElementById('otherDests');if(od)od.innerHTML=t('other_dests');let sh=document.getElementById('searchHint');if(sh)sh.textContent=t('search_hint');let an=document.getElementById('aiNote');if(an)an.textContent=t('ai_note');let pairs=[['itemCat',['cat_wisata','cat_makan','cat_hotel','cat_transport','cat_belanja']],['pCat',['cat_wisata','cat_makan','cat_hotel']]];pairs.forEach(function(pair){let sel=document.getElementById(pair[0]);if(!sel)return;Array.prototype.forEach.call(sel.options,function(o,i){o.textContent=t(pair[1][i])})});let jp=document.getElementById('jPriority');if(jp){['pri_normal','pri_penting','pri_wajib'].forEach(function(k,i){jp.options[i].textContent=t(k)})}let jpy=document.getElementById('jPay');if(jpy){[['Belum Bayar','pay_belum'],['DP','pay_dp'],['Lunas','pay_lunas']].forEach(function(p,i){jpy.options[i].value=p[0];jpy.options[i].textContent=t(p[1])})}updateItemFormUI();updateTripFormUI();}
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'))});document.querySelectorAll('.navbar [data-i18n]').forEach(function(el){var s=t(el.getAttribute('data-i18n'));var m=s.match(/^(\p{Extended_Pictographic}\uFE0F?)\s+([\s\S]*)$/u);if(!m){el.textContent=s;return;}el.textContent='';var nic=document.createElement('span');nic.className='nav-ic';nic.textContent=m[1];var nlb=document.createElement('span');nlb.className='nav-lb';nlb.textContent=m[2];el.appendChild(nic);el.appendChild(nlb);});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.placeholder=t(el.getAttribute('data-i18n-ph'))});let lb=document.getElementById('langBtn');if(lb)lb.textContent=lang==='id'?'🌐 EN':'🌐 ID';let ln=document.getElementById('langBtnNav');if(ln){ln.textContent='';var lic=document.createElement('span');lic.className='nav-ic';lic.textContent='🌐';var llb=document.createElement('span');llb.className='nav-lb';llb.textContent=lang==='id'?'EN':'ID';ln.appendChild(lic);ln.appendChild(llb);}let tb=document.getElementById('themeBtn');if(tb)tb.textContent=document.body.classList.contains('dark')?t('theme_light'):t('theme_dark');let nt=document.getElementById('noteText');if(nt)nt.innerHTML=t('note');let od=document.getElementById('otherDests');if(od)od.innerHTML=t('other_dests');let sh=document.getElementById('searchHint');if(sh)sh.textContent=t('search_hint');let an=document.getElementById('aiNote');if(an)an.textContent=t('ai_note');let pairs=[['itemCat',['cat_wisata','cat_makan','cat_hotel','cat_transport','cat_belanja']],['pCat',['cat_wisata','cat_makan','cat_hotel']]];pairs.forEach(function(pair){let sel=document.getElementById(pair[0]);if(!sel)return;Array.prototype.forEach.call(sel.options,function(o,i){o.textContent=t(pair[1][i])})});let jp=document.getElementById('jPriority');if(jp){['pri_normal','pri_penting','pri_wajib'].forEach(function(k,i){jp.options[i].textContent=t(k)})}let jpy=document.getElementById('jPay');if(jpy){[['Belum Bayar','pay_belum'],['DP','pay_dp'],['Lunas','pay_lunas']].forEach(function(p,i){jpy.options[i].value=p[0];jpy.options[i].textContent=t(p[1])})}updateItemFormUI();updateTripFormUI();}
 
 function toggleTheme(){let dark=document.body.classList.toggle('dark');document.getElementById('themeBtn').textContent=dark?t('theme_light'):t('theme_dark');try{localStorage.setItem('ijw_theme',dark?'dark':'light')}catch(e){}}
 try{if(localStorage.getItem('ijw_theme')==='dark'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent=t('theme_light')}}catch(e){}
