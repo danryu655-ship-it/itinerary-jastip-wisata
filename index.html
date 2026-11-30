@@ -84,9 +84,12 @@ button.ghost{background:#e0f2fe;color:#0c4a6e;box-shadow:none}button.danger{back
 .navbar button:hover{transform:none;box-shadow:none;background:rgba(224,242,254,.7)}
 .navbar button.active{background:linear-gradient(90deg,#14b8a6,#0ea5e9);color:#fff;box-shadow:0 6px 16px rgba(20,184,166,.4)}
 /* floating AI - bright orange, like Muse version */
-#aiBtn{position:fixed;right:16px;bottom:98px;z-index:60;background:linear-gradient(135deg,#fb923c,#f59e0b);color:#fff;border-radius:999px;padding:13px 18px;box-shadow:0 12px 30px rgba(249,115,22,.55);font-weight:800;font-size:15px}
+#aiBtn{position:fixed;right:16px;bottom:calc(7.5rem + env(safe-area-inset-bottom,0px));z-index:60;background:linear-gradient(135deg,#fb923c,#f59e0b);color:#fff;border-radius:999px;padding:10px 14px;box-shadow:0 12px 30px rgba(249,115,22,.55);font-weight:800;font-size:13px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #aiBtn:hover{transform:translateY(-2px)}
-#aiPanel{position:fixed;right:16px;bottom:154px;z-index:60;width:min(380px,calc(100vw - 32px));max-height:62vh;background:#fff;border:1px solid #fed7aa;border-radius:24px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(249,115,22,.3)}
+#aiBtn.dragging{cursor:grabbing;transform:none}
+#aiBtn.dragging:hover{transform:none}
+@media(min-width:640px){#aiBtn{padding:13px 18px;font-size:15px}}
+#aiPanel{position:fixed;right:16px;bottom:calc(7.5rem + env(safe-area-inset-bottom,0px) + 58px);z-index:60;width:min(380px,calc(100vw - 32px));max-height:62vh;background:#fff;border:1px solid #fed7aa;border-radius:24px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(249,115,22,.3)}
 #aiPanel.open{display:flex}
 #aiLog{padding:12px;overflow-y:auto;flex:1;font-size:14px}
 .msg{margin:8px 0;padding:10px;border-radius:12px}.msg.user{background:linear-gradient(90deg,#14b8a6,#0ea5e9);color:#fff;margin-left:30px}.msg.ai{background:#f0f9ff;border:1px solid #bae6fd;color:#0f2a3d}
@@ -411,7 +414,7 @@ html,body{overflow-x:hidden}
 <button onclick="showTab('jelajah',this)" data-i18n="nav_jelajah">🧭 Jelajah &amp; Tempatku</button>
 <button onclick="navLang(this)" id="langBtnNav">🌐 EN</button>
 </nav>
-<button id="aiBtn" onclick="toggleAI()">💬 Asisten AI</button>
+<button id="aiBtn" onclick="aiBtnTap(event)">💬 Asisten AI</button>
 <div id="aiPanel">
 <div class="ai-head" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><b data-i18n="ai_title">💬 Asisten AI (rule-based)</b><button class="small ghost" onclick="toggleAI()">✕</button></div>
 <div id="aiLog"></div>
@@ -1177,6 +1180,14 @@ function renderAll(){updateHeroStats();renderHome();renderTrips();renderJastip()
 // AI chatbot rule-based
 let aiStarted=false;
 function toggleAI(){let p=document.getElementById('aiPanel');p.classList.toggle('open');if(p.classList.contains('open')&&!aiStarted){aiStarted=true;aiSay(lang==='en'?'Hi! I am the Liburan Seru AI Assistant (rule-based). I can help with sample itineraries, sights/food/hotel ideas, and jastip ideas for the 19 catalog cities. Try: "Kyoto itinerary 2 days" or "my trips".':'Halo! Saya Asisten AI Liburan Seru (rule-based). Saya bisa bantu contoh itinerary, ide wisata/kuliner/hotel, dan ide jastip untuk 19 kota di katalog. Coba tanya: "itinerary Kyoto 2 hari" atau "rencana saya".','ai');addChips()}}
+// Tombol Asisten AI mengambang: bisa digeser ke mana saja, posisi tersimpan
+const AI_POS_KEY='ijw-assistant-pos';
+let aiPos=null,aiDrag=null,aiSuppressClick=false;
+function aiBtnEl(){return document.getElementById('aiBtn')}
+function clampAiPos(x,y){var b=aiBtnEl();if(!b)return{x:x,y:y};var r=b.getBoundingClientRect(),m=8;var maxX=Math.max(m,window.innerWidth-r.width-m),maxY=Math.max(m,window.innerHeight-r.height-m);return{x:Math.min(Math.max(x,m),maxX),y:Math.min(Math.max(y,m),maxY)}}
+function applyAiPos(){var b=aiBtnEl();if(!b)return;if(!aiPos){b.style.left='';b.style.top='';b.style.right='';b.style.bottom='';return}var p=clampAiPos(aiPos.x,aiPos.y);aiPos=p;b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.right='auto';b.style.bottom='auto'}
+function aiBtnTap(e){if(aiSuppressClick){if(e){e.preventDefault();e.stopPropagation()}aiSuppressClick=false;return}toggleAI()}
+function aiBtnInit(){var b=aiBtnEl();if(!b)return;try{var s=localStorage.getItem(AI_POS_KEY);if(s){var p=JSON.parse(s);if(p&&isFinite(p.x)&&isFinite(p.y))aiPos={x:p.x,y:p.y}}}catch(err){}applyAiPos();b.addEventListener('pointerdown',function(e){var r=b.getBoundingClientRect();aiDrag={px:e.clientX,py:e.clientY,ox:r.left,oy:r.top,moved:false};try{b.setPointerCapture(e.pointerId)}catch(err){}});b.addEventListener('pointermove',function(e){if(!aiDrag)return;var dx=e.clientX-aiDrag.px,dy=e.clientY-aiDrag.py;if(!aiDrag.moved&&Math.hypot(dx,dy)<6)return;aiDrag.moved=true;var p=clampAiPos(aiDrag.ox+dx,aiDrag.oy+dy);aiPos=p;b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.right='auto';b.style.bottom='auto';b.classList.add('dragging')});function aiBtnEnd(){if(!aiDrag)return;var wasDrag=aiDrag.moved;aiDrag=null;b.classList.remove('dragging');if(wasDrag){aiSuppressClick=true;try{localStorage.setItem(AI_POS_KEY,JSON.stringify(aiPos))}catch(err){}setTimeout(function(){aiSuppressClick=false},60)}}b.addEventListener('pointerup',aiBtnEnd);b.addEventListener('pointercancel',aiBtnEnd);window.addEventListener('resize',function(){if(aiPos)applyAiPos()})}
 function addChips(){let log=document.getElementById('aiLog');let d=document.createElement('div');let chips=lang==='en'?['Osaka itinerary 2 days','My trips','My jastip','Kyoto food']:['Itinerary Osaka 2 hari','Rencana saya','Jastip saya','Kuliner Kyoto'];d.innerHTML=chips.map(c=>'<button class="chip" onclick="askChip(this)">'+c+'</button>').join('');log.appendChild(d)}
 
 function askChip(b){document.getElementById('aiInput').value=b.textContent;sendAI()}
@@ -1201,6 +1212,7 @@ return en?'I can help with the 19 catalog cities: Osaka, Kyoto, Tokyo, Bali, Yog
 applyLang();
 renderAll();
 liquidInit();
+aiBtnInit();
 </script>
 </body>
 </html>
