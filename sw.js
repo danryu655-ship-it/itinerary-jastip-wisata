@@ -1,6 +1,8 @@
 /* Liburan Seru — service worker (dukungan offline web)
-   App shell (index.html + 2 logo) disajikan dari cache supaya situs
-   tetap bisa dibuka tanpa internet setelah pertama kali dimuat.
+   App shell (index.html + 2 logo + manifest + pustaka PDF.js) disajikan
+   dari cache supaya situs tetap bisa dibuka tanpa internet setelah
+   pertama kali dimuat — termasuk melihat dokumen PDF (PDF.js ikut
+   dibundel di repo, bukan dari CDN, jadi penampil PDF jalan offline).
    Navigasi: network-first dengan fallback cache — update index.html
    tetap sampai ke user saat online. Aset shell lain:
    stale-while-revalidate (cache dulu, perbarui di latar belakang).
@@ -9,8 +11,8 @@
    offline (font fallback ke sistem, foto boleh tidak tampil).
    Nama cache berversi; aktivasi menghapus cache lama, lalu
    skipWaiting + clients.claim supaya SW baru langsung mengambil alih. */
-var CACHE = 'liburan-seru-v1';
-var SHELL = ['./', './index.html', './logo-full.webp', './logo-icon.webp', './manifest.json'];
+var CACHE = 'liburan-seru-v2';
+var SHELL = ['./', './index.html', './logo-full.webp', './logo-icon.webp', './manifest.json', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -48,8 +50,11 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  var base = './' + url.pathname.split('/').pop();
-  if (SHELL.indexOf(base) >= 0) {
+  // Aset shell dicocokkan dengan path relatif dari direktori SW
+  // (bukan hanya nama file) supaya sub-path seperti pdfjs/ ikut cocok.
+  var dir = new URL('./', self.location.href).pathname;
+  var rel = './' + url.pathname.substring(dir.length);
+  if (SHELL.indexOf(rel) >= 0) {
     e.respondWith(
       caches.match(req).then(function (cached) {
         var net = fetch(req).then(function (res) {
