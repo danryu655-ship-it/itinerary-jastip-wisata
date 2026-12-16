@@ -11,12 +11,18 @@
    Navigasi: network-first dengan fallback cache — update index.html
    tetap sampai ke user saat online. Aset shell lain:
    stale-while-revalidate (cache dulu, perbarui di latar belakang).
-   Request lintas origin (font Google, foto Unsplash, Nominatim/OSRM)
-   tidak dicegat: tetap butuh internet dan tidak merusak halaman saat
-   offline (font fallback ke sistem, foto boleh tidak tampil).
+   Tile peta Mode Photowalk (tile.openstreetmap.org) di-cache
+   runtime cache-first di cache terpisah yang tidak ikut terhapus saat
+   versi shell naik, supaya peta yang pernah dimuat tetap tampil
+   offline. Request lintas origin lain (font Google, foto Unsplash,
+   Nominatim/OSRM) tidak dicegat: tetap butuh internet dan tidak
+   merusak halaman saat offline (font fallback ke sistem, foto boleh
+   tidak tampil; tile yang belum pernah dimuat menampilkan latar
+   gelap dan rute/pin tetap jalan).
    Nama cache berversi; aktivasi menghapus cache lama, lalu
    skipWaiting + clients.claim supaya SW baru langsung mengambil alih. */
-var CACHE = 'liburan-seru-v3';
+var CACHE = 'liburan-seru-v4';
+var TILE_CACHE = 'liburan-seru-tiles-v1';
 var SHELL = ['./', './index.html', './manifest.json', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js', './photowalk-photos.js'];
 
 self.addEventListener('install', function (e) {
@@ -31,7 +37,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+        return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== TILE_CACHE; })
           .map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
@@ -42,7 +48,22 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // CDN/font/peta: lewat jaringan
+  if (url.hostname === 'tile.openstreetmap.org') {
+    // Tile peta Mode Photowalk: cache-first, simpan yang baru dimuat.
+    e.respondWith(
+      caches.open(TILE_CACHE).then(function (c) {
+        return c.match(req).then(function (cached) {
+          if (cached) return cached;
+          return fetch(req).then(function (res) {
+            if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+            return res;
+          });
+        });
+      })
+    );
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // CDN/font lain: lewat jaringan
 
   if (req.mode === 'navigate') {
     e.respondWith(
