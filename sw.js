@@ -1,8 +1,13 @@
 /* Liburan Seru — service worker (dukungan offline web)
-   App shell (index.html + 2 logo + manifest + pustaka PDF.js) disajikan
-   dari cache supaya situs tetap bisa dibuka tanpa internet setelah
-   pertama kali dimuat — termasuk melihat dokumen PDF (PDF.js ikut
-   dibundel di repo, bukan dari CDN, jadi penampil PDF jalan offline).
+   App shell (index.html + manifest + pustaka PDF.js + foto Mode
+   Photowalk) disajikan dari cache supaya situs tetap bisa dibuka tanpa
+   internet setelah pertama kali dimuat — termasuk melihat dokumen PDF
+   (PDF.js ikut dibundel di repo, bukan dari CDN, jadi penampil PDF
+   jalan offline) dan membuka Mode Photowalk (foto spot di
+   photowalk-photos.js ikut di-precache). Logo tidak masuk daftar:
+   logo sudah ter-embed sebagai data URI di index.html dan file
+   logo-*.webp tidak ada di repo — memasukkannya membuat cache.addAll
+   gagal total (404) dan service worker tidak pernah terpasang.
    Navigasi: network-first dengan fallback cache — update index.html
    tetap sampai ke user saat online. Aset shell lain:
    stale-while-revalidate (cache dulu, perbarui di latar belakang).
@@ -11,8 +16,8 @@
    offline (font fallback ke sistem, foto boleh tidak tampil).
    Nama cache berversi; aktivasi menghapus cache lama, lalu
    skipWaiting + clients.claim supaya SW baru langsung mengambil alih. */
-var CACHE = 'liburan-seru-v2';
-var SHELL = ['./', './index.html', './logo-full.webp', './logo-icon.webp', './manifest.json', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js'];
+var CACHE = 'liburan-seru-v3';
+var SHELL = ['./', './index.html', './manifest.json', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js', './photowalk-photos.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
