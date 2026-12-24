@@ -21,7 +21,7 @@
    gelap dan rute/pin tetap jalan).
    Nama cache berversi; aktivasi menghapus cache lama, lalu
    skipWaiting + clients.claim supaya SW baru langsung mengambil alih. */
-var CACHE = 'liburan-seru-v7';
+var CACHE = 'liburan-seru-v8';
 var TILE_CACHE = 'liburan-seru-tiles-v1';
 var SHELL = ['./', './index.html', './manifest.json', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js', './photowalk-photos.js'];
 
