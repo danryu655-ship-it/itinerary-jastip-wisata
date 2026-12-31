@@ -521,6 +521,18 @@ body.dark .people-step{background:#0e3a5c;color:#bae6fd;border-color:#1e5a86}
 .lang-box h3{margin:0 0 14px;font-size:18px}
 .lang-box button{display:block;width:100%;text-align:left;border:1px solid var(--border,#d8e2ef);background:transparent;color:inherit;border-radius:14px;padding:13px 16px;margin-top:9px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:none}
 .lang-box button.active{background:linear-gradient(135deg,#0ea5b7,#2563eb);color:#fff;border-color:transparent}
+
+#routeSheet{position:fixed;inset:0;z-index:330;background:rgba(8,12,26,.55);display:none;align-items:flex-end;justify-content:center}
+#routeSheet.open{display:flex}
+.route-box{background:var(--card,#fff);color:inherit;border-radius:24px 24px 0 0;padding:20px;width:min(560px,100%);max-height:88vh;overflow:auto;box-shadow:0 -18px 50px rgba(0,0,0,.3)}
+.route-box h3{margin:0 0 4px;font-size:18px}
+.route-leg{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border,#d8e2ef);border-radius:16px;padding:12px;margin-top:10px}
+.route-leg .rl-main{flex:1;min-width:0}
+.route-leg .rl-mode{font-weight:900;font-size:13px}
+.route-leg .rl-pts{font-size:13px;opacity:.85;word-break:break-word;margin-top:2px}
+.route-leg button{flex:none}
+.route-full{width:100%;margin-top:14px}
+@media(min-width:700px){#routeSheet{align-items:center;padding:18px}.route-box{border-radius:24px}}
 </style>
 </head>
 <body>
@@ -638,6 +650,7 @@ body.dark .people-step{background:#0e3a5c;color:#bae6fd;border-color:#1e5a86}
 <div id="wrappedOverlay" onclick="if(event.target===this)closeWrapped()"><div class="wrapped-box" id="wrappedBox"></div></div>
 <div id="itemSheet" onclick="if(event.target===this)cancelItemEdit()"><div id="itemSheetBox"></div></div>
 <div id="langMenu" onclick="if(event.target===this)closeLangMenu()"><div class="lang-box"><h3>🌐 Bahasa / Language / 语言 / 言語</h3><button type="button" data-lang-opt="id" onclick="setLang('id')">🇮🇩 Indonesia</button><button type="button" data-lang-opt="en" onclick="setLang('en')">🇬🇧 English</button><button type="button" data-lang-opt="zh" onclick="setLang('zh')">🇨🇳 中文（简体）</button><button type="button" data-lang-opt="ja" onclick="setLang('ja')">🇯🇵 日本語</button></div></div>
+<div id="routeSheet" onclick="if(event.target===this)closeRouteSheet()"><div class="route-box" id="routeBox"></div></div>
 <!-- floating navbar -->
 <nav class="navbar" aria-label="Navigasi utama">
 <span class="dock-tip" id="dockTip" aria-hidden="true"></span>
@@ -1055,19 +1068,37 @@ function dayChain(tr,d){
   let stops=its.map(i=>i.location||i.title);
   return {its:its,start:start,stops:stops};
 }
+function gTravelMode(m){return {jalan:'walking',jalan_kaki:'walking',motor:'driving',mobil:'driving',kereta:'transit',pesawat:'transit'}[m]||'driving'}
+function legRouteUrl(from,to,mode){
+  let enc=function(x){return encodeURIComponent(x).replace(/'/g,'%27')};
+  return 'https://www.google.com/maps/dir/?api=1&origin='+enc(from)
+    +'&destination='+enc(to)+'&travelmode='+gTravelMode(mode);
+}
+function closeRouteSheet(){let m=document.getElementById('routeSheet');if(m)m.classList.remove('open')}
 function openDayRoute(tid,d){
   let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;
-  let c=dayChain(tr,d);if(!c.stops.length)return;
-  let pts=[c.start].concat(c.stops);
-  let origin=pts[0],dest=pts[pts.length-1],mid=pts.slice(1,-1).slice(0,9);
-  let mode='driving';
-  if(c.its.some(i=>i.mode==='kereta'||i.mode==='pesawat'))mode='transit';
-  else if(c.its.every(i=>!i.mode||i.mode==='jalan'))mode='walking';
-  let url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)
-    +'&destination='+encodeURIComponent(dest)
-    +(mid.length?'&waypoints='+encodeURIComponent(mid.join('|')):'')
-    +'&travelmode='+mode;
-  window.open(url,'_blank');
+  let c=dayChain(tr,d);if(!c.its.length)return;
+  let legs=[],prev=c.start;
+  c.its.forEach(function(it){
+    let dest=it.location||it.title;
+    if(dest!==prev)legs.push({from:prev,to:dest,mode:it.mode||'mobil',time:it.time||'',title:it.title,dist:it.dist,travelMin:it.travelMin});
+    prev=dest;
+  });
+  let pts=[c.start].concat(c.stops).filter(function(x,idx,arr){return x&&x!==arr[idx-1]});
+  let chainMode=c.its.some(i=>i.mode==='kereta'||i.mode==='pesawat')?'transit':(c.its.every(i=>!i.mode||i.mode==='jalan')?'walking':'driving');
+  let chainUrl='https://www.google.com/maps/dir/'+pts.map(function(x){return encodeURIComponent(x).replace(/'/g,'%27')}).join('/')+'?travelmode='+chainMode;
+  let box=document.getElementById('routeBox');
+  box.innerHTML='<h3>'+t('route_title')+' · '+escAttr(fmtDate(d))+'</h3><p class="muted" style="margin:0">'+t('route_sub')+'</p>'
+    +legs.map(function(l){
+      let meta=[l.time,modeEmoji(l.mode)+' '+modeLabel(l.mode),
+        (l.dist!=null?fmtKm(l.dist):''),(l.travelMin!=null?fmtDurMin(l.travelMin):'')].filter(Boolean).join(' · ');
+      return '<div class="route-leg"><div class="rl-main"><div class="rl-mode">'+escAttr(meta)+'</div>'
+        +'<div class="rl-pts">'+escAttr(l.from)+' → <b>'+escAttr(l.to)+'</b></div></div>'
+        +'<button class="day-print" onclick="window.open(\''+legRouteUrl(l.from,l.to,l.mode).replace(/'/g,"\\'")+'\',\'_blank\')">'+t('route_leg')+'</button></div>';
+    }).join('')
+    +'<button class="route-full" onclick="window.open(\''+chainUrl.replace(/'/g,"\\'")+'\',\'_blank\')">'+t('route_full')+'</button>'
+    +'<button class="ghost route-full" onclick="closeRouteSheet()">'+t('btn_cancel')+'</button>';
+  document.getElementById('routeSheet').classList.add('open');
 }
 async function calcDayDistances(tid,d,btn){
   let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;
@@ -1326,6 +1357,11 @@ I18N.id.ai_map_done='✓ Jarak diperbarui dari peta (baris “Estimasi peta” /
 I18N.id.btn_day_route='🧭 Rute hari ini';I18N.en.btn_day_route='🧭 Day route';I18N.zh.btn_day_route='🧭 今日路线';I18N.ja.btn_day_route='🧭 今日のルート';
 I18N.id.btn_calc_day='🗺️ Hitung semua jarak';I18N.en.btn_calc_day='🗺️ Calculate all distances';I18N.zh.btn_calc_day='🗺️ 计算全部距离';I18N.ja.btn_calc_day='🗺️ 全距離を計算';
 I18N.id.calc_day_done='Selesai: {ok} aktivitas terhitung, {fail} tidak ditemukan di peta.';I18N.en.calc_day_done='Done: {ok} activities calculated, {fail} not found on the map.';I18N.zh.calc_day_done='完成：{ok} 个活动已计算，{fail} 个在地图上未找到。';I18N.ja.calc_day_done='完了：{ok} 件を計算、{fail} 件は地図で見つかりませんでした。';
+I18N.id.route_title='🧭 Rute hari ini';I18N.en.route_title='🧭 Day route';I18N.zh.route_title='🧭 今日路线';I18N.ja.route_title='🧭 今日のルート';
+I18N.id.route_sub='Tiap ruas memakai Depart by aktivitasnya. Ketuk ruas untuk membuka rutenya di Google Maps dengan mode yang benar.';I18N.en.route_sub='Each leg uses its activity Depart by mode. Tap a leg to open it in Google Maps with the right mode.';I18N.zh.route_sub='每段使用该活动的出发方式。点按一段，即可在 Google 地图中以正确方式打开。';I18N.ja.route_sub='各区間はアクティビティの移動手段を使います。区間をタップすると、正しい手段で Google マップが開きます。';
+I18N.id.route_full='Buka rantai penuh di Google Maps';I18N.en.route_full='Open the full chain in Google Maps';I18N.zh.route_full='在 Google 地图中打开完整路线';I18N.ja.route_full='全ルートを Google マップで開く';
+I18N.id.route_leg='Rute ↗';I18N.en.route_leg='Route ↗';I18N.zh.route_leg='路线 ↗';I18N.ja.route_leg='ルート ↗';
+
 I18N.en.ai_map_done='✓ Distances updated from the map (“Map estimate” / “Straight-line estimate” rows).';
 var planDest=null,planStep='choose',planErr='',planSeed=0,planSaving=false,planEdit=null,planMapBusy=false,planMapMsg='';
 var planForm={start:'',end:'',travelers:2,style:'sedang',interests:''};
