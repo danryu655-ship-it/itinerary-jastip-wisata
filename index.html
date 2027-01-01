@@ -289,6 +289,45 @@ body.dark .it-warn{color:#fbbf24}
 .empty-state .empty-icon{font-size:40px}
 .empty-state b{display:block;margin:8px 0 4px;color:#0c4a6e;font-size:15px}
 .empty-state p{margin:0}
+
+/* tab switch Jastip/Kurs + kartu pesanan (2 Jan 2027) */
+.jk-tabs{display:flex;background:rgba(125,211,252,.25);border:1px solid #bae6fd;border-radius:999px;padding:4px;gap:4px;margin:0 0 14px}
+.jk-tabs button{flex:1;border:0;border-radius:999px;padding:11px 6px;font-size:14px;font-weight:800;background:transparent;color:#0369a1;cursor:pointer;box-shadow:none}
+.jk-tabs button.on{background:linear-gradient(90deg,#0d9488,#2563eb);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+body.dark .jk-tabs{background:rgba(15,23,42,.6);border-color:#334155}
+body.dark .jk-tabs button{color:#7dd3fc}
+body.dark .jk-tabs button.on{color:#fff}
+.order-card{border:1px solid #bae6fd;border-radius:20px;padding:16px;margin:12px 0;background:rgba(255,255,255,.65)}
+body.dark .order-card{background:rgba(15,23,42,.55);border-color:#334155}
+.oc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.oc-item{font-size:17px;font-weight:800;line-height:1.25}
+.oc-who{opacity:.75;font-size:13px;margin-top:2px}
+.oc-code{font-size:11.5px;font-weight:800;letter-spacing:.4px;border:1px dashed #38bdf8;padding:5px 9px;border-radius:999px;white-space:nowrap;color:#0369a1}
+body.dark .oc-code{color:#7dd3fc}
+.oc-pay{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;cursor:pointer}
+body.dark .oc-pay{background:#451a03;color:#fcd34d}
+.oc-money{display:flex;gap:8px;margin:14px 0}
+.oc-money div{flex:1;background:rgba(125,211,252,.18);border-radius:14px;padding:10px 12px}
+.oc-money small{display:block;opacity:.7;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.oc-money b{font-size:15px}
+.oc-money .oc-dp b{color:#0d9488}
+.oc-steps{display:flex;align-items:flex-start;margin:6px 2px 2px}
+.oc-step{flex:1;text-align:center;position:relative;font-size:10.5px;font-weight:800;opacity:.55}
+.oc-step i{display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:50%;border:2px solid #bae6fd;font-style:normal;line-height:19px;font-size:11px;position:relative;z-index:1;background:#fff}
+body.dark .oc-step i{background:#0f172a;border-color:#334155}
+.oc-step:before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:3px;background:#bae6fd}
+body.dark .oc-step:before{background:#334155}
+.oc-step:first-child:before{display:none}
+.oc-step.done{opacity:1;color:#0d9488}
+.oc-step.done i{background:#0d9488;border-color:#0d9488;color:#fff}
+.oc-step.done:before{background:#0d9488}
+.oc-step.now{opacity:1;color:#f97316}
+.oc-step.now i{border-color:#f97316;color:#f97316}
+.oc-actions{display:flex;gap:8px;margin-top:14px}
+.oc-actions button{flex:1;border-radius:999px;padding:11px 6px;font-weight:800;font-size:13.5px}
+.oc-wa{background:#22c55e!important;color:#fff!important}
+.oc-del{flex:0 0 48px!important}
+.oc-shop{opacity:.75;font-size:13px;margin-top:8px}
 /* kurs & konverter ala aplikasi Muse */
 .kurs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .kurs-head h3{margin:0}
@@ -635,6 +674,8 @@ body.dark #landingGate{color:#eef7ff}
 <!-- JASTIP -->
 <section id="tab-jastip" class="tab">
 <div class="tab-head"><h2 data-i18n="jastip_h">🛍️ Jastip</h2></div>
+<div class="jk-tabs"><button id="jkTabJ" class="on" onclick="jkSwitch('j')">🛍️ <span data-i18n="jastip_list_h">Daftar Jastip 📦</span></button><button id="jkTabK" onclick="jkSwitch('k')"><span data-i18n="kurs_h">💱 Kurs &amp; Konverter</span></button></div>
+<div id="jkPanelJ">
 <div class="card" id="jastipFormCard">
 <h3 data-i18n="jastip_new">Titipan Baru</h3>
 <div class="row"><div><label data-i18n="lbl_who">Yang nitip</label><input id="jName" placeholder="cth: Rias" data-i18n-ph="ph_j_name"></div><div><label data-i18n="lbl_item">Barang</label><input id="jItem" placeholder="cth: Matcha KitKat" data-i18n-ph="ph_j_item"></div></div>
@@ -645,6 +686,8 @@ body.dark #landingGate{color:#eef7ff}
 <button onclick="addJastip()" style="margin-top:12px" data-i18n="btn_add_jastip">+ Tambah Titipan</button> <button class="ghost" id="jastipCancelBtn" onclick="cancelJastipForm()" data-i18n="btn_cancel">Batal</button>
 </div>
 <div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="syncJastipBtn" onclick="syncJastipOrders(this)" style="display:none">📥 Ambil pesanan masuk</button> <button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
+</div>
+<div id="jkPanelK" style="display:none">
 <div class="card">
 <div class="kurs-head"><h3 data-i18n="kurs_h">💱 Kurs &amp; Konverter</h3><div class="kurs-actions"><button onclick="refreshRates()" data-i18n="btn_refresh_rates">🔄 Perbarui online</button><button class="ghost" onclick="resetRates()" data-i18n="btn_reset_rates">Reset ke default</button></div></div>
 <p class="muted" data-i18n="kurs_note">Kurs perkiraan dari aplikasi lama (Nov 2026), tersimpan di browser kamu. Bisa diubah manual atau diperbarui online via open.er-api.com.</p>
@@ -652,6 +695,7 @@ body.dark #landingGate{color:#eef7ff}
 <p class="muted" id="kursUpdated"></p>
 <p class="muted" id="kursCause"></p>
 <div id="rateList" class="rate-grid"></div>
+</div>
 </div>
 </section>
 <!-- JELAJAH & TEMPATKU -->
@@ -1472,7 +1516,53 @@ function jastipIdr(j){return Number(j.priceIDR!=null?j.priceIDR:j.price||0)}
 function payLabel(p){return {'Belum Bayar':t('pay_belum'),'DP':t('pay_dp'),'Lunas':t('pay_lunas')}[p]||p}
 function cyclePay(id){let j=jastip.find(x=>String(x.id)===String(id));let order=['Belum Bayar','DP','Lunas'];j.pay=order[(order.indexOf(j.pay||'Belum Bayar')+1)%3];save('ijw_jastip',jastip);renderJastip()}
 let jastipFilter='Semua';function setJastipFilter(f){jastipFilter=f;renderJastip();}
-function renderJastip(){let total=jastip.reduce((s,j)=>s+jastipIdr(j)+Number(j.fee||0),0);let unpaid=jastip.filter(j=>j.status!=='Selesai').reduce((s,j)=>s+jastipIdr(j)+Number(j.fee||0),0);let jf=document.getElementById('jastipFilters');if(jf){jf.innerHTML=['Semua','Dicari','Dibeli','Dibawa','Selesai'].map(function(s){return '<button class="filter-pill'+(jastipFilter===s?' active':'')+'" onclick="setJastipFilter(\''+s+'\')">'+(s==='Semua'?t('jastip_filter_all'):statusLabel(s))+'</button>'}).join('');}document.getElementById('jastipSummary').innerHTML=t('jastip_total').replace('{total}',fmt(total)).replace('{unpaid}',fmt(unpaid)).replace('{n}',jastip.length);let shown=jastipFilter==='Semua'?jastip:jastip.filter(j=>j.status===jastipFilter);document.getElementById('jastipList').innerHTML=shown.length?shown.map(j=>{let priceTxt=(j.currency&&j.currency!=='IDR')?((j.priceForeign!=null?Number(j.priceForeign).toLocaleString(locale()):'')+' '+j.currency+' ≈ '+fmt(jastipIdr(j))):fmt(jastipIdr(j));return '<div class="item"><b>'+j.item+'</b> — '+j.name+' <span class="pill">'+statusLabel(j.status)+'</span> <span class="pill">'+priLabel(j.priority)+'</span> <span class="pill" style="cursor:pointer" title="Ketuk untuk ganti status bayar" onclick="cyclePay('+j.id+')">💰 '+payLabel(j.pay||'Belum Bayar')+'</span><br><span class="muted">'+(j.shop||'-')+' • '+t('price_label')+' '+priceTxt+' + '+t('fee_label')+' '+fmt(j.fee)+' = '+fmt(jastipIdr(j)+Number(j.fee||0))+'</span><br><button class="small" onclick="advanceJastip('+j.id+')">'+t('advance_label')+' '+statusLabel(JSTATUS[Math.min(3,JSTATUS.indexOf(j.status)+1)])+' →</button> <button class="small danger" onclick="gulpDel(this,\'delJastip\','+j.id+')">'+t('btn_delete')+'</button></div>'}).join(''):'<div class="empty-state"><div class="empty-icon">🛍️</div><b>'+t('empty_jastip_h')+'</b><p class="muted">'+t('empty_jastip_desc')+'</p></div>';updateJastipFormUI();}
+
+function jkSwitch(x){
+  var j=document.getElementById('jkPanelJ'),k=document.getElementById('jkPanelK');
+  if(j)j.style.display=x==='j'?'':'none';
+  if(k)k.style.display=x==='k'?'':'none';
+  var bj=document.getElementById('jkTabJ'),bk=document.getElementById('jkTabK');
+  if(bj)bj.classList.toggle('on',x==='j');
+  if(bk)bk.classList.toggle('on',x==='k');
+}
+function waLink(phone){
+  var d=String(phone||'').replace(/[^0-9]/g,'');
+  if(!d)return '';
+  if(d.charAt(0)==='0')d='62'+d.slice(1);
+  return 'https://wa.me/'+d;
+}
+function renderJastip(){let total=jastip.reduce((s,j)=>s+jastipIdr(j)+Number(j.fee||0),0);let unpaid=jastip.filter(j=>j.status!=='Selesai').reduce((s,j)=>s+jastipIdr(j)+Number(j.fee||0),0);let jf=document.getElementById('jastipFilters');if(jf){jf.innerHTML=['Semua','Dicari','Dibeli','Dibawa','Selesai'].map(function(s){return '<button class="filter-pill'+(jastipFilter===s?' active':'')+'" onclick="setJastipFilter(\''+s+'\')">'+(s==='Semua'?t('jastip_filter_all'):statusLabel(s))+'</button>'}).join('');}document.getElementById('jastipSummary').innerHTML=t('jastip_total').replace('{total}',fmt(total)).replace('{unpaid}',fmt(unpaid)).replace('{n}',jastip.length);let shown=jastipFilter==='Semua'?jastip:jastip.filter(j=>j.status===jastipFilter);
+document.getElementById('jastipList').innerHTML=shown.length?shown.map(function(j){
+  var total=jastipIdr(j)+Number(j.fee||0);
+  var dp=Math.round(total/2);
+  var pay=j.pay||'Belum Bayar';
+  var sisa=pay==='Lunas'?0:(pay==='DP'?total-dp:total);
+  var idx=JSTATUS.indexOf(j.status); if(idx<0)idx=0;
+  var steps=JSTATUS.map(function(st,n){
+    var cls=n<idx?'done':(n===idx?(idx===3?'done':'now'):'');
+    var mark=n<idx||idx===3?'✓':String(n+1);
+    return '<div class="oc-step '+cls+'"><i>'+mark+'</i>'+statusLabel(st)+'</div>';
+  }).join('');
+  var priceTxt=(j.currency&&j.currency!=='IDR')?((j.priceForeign!=null?Number(j.priceForeign).toLocaleString(locale()):'')+' '+j.currency+' ≈ '+fmt(jastipIdr(j))):fmt(jastipIdr(j));
+  var wa=j.phone?waLink(j.phone):'';
+  return '<div class="order-card">'
+   +'<div class="oc-top"><div><div class="oc-item">'+escAttr(j.item)+'</div>'
+   +'<div class="oc-who">👤 '+escAttr(j.name)+(j.phone?' · '+escAttr(j.phone):'')+'</div></div>'
+   +(j.orderCode?'<div class="oc-code">'+escAttr(j.orderCode)+'</div>':'<span class="pill">'+priLabel(j.priority)+'</span>')
+   +'</div>'
+   +'<span class="oc-pay" title="Ketuk untuk ganti status bayar" onclick="cyclePay('+j.id+')">💰 '+payLabel(pay)+' · '+t('oc_dp')+' '+fmt(dp)+'</span>'
+   +'<div class="oc-money"><div><small>'+t('oc_budget')+'</small><b>'+fmt(total)+'</b></div>'
+   +'<div class="oc-dp"><small>'+t('oc_dp')+'</small><b>'+fmt(dp)+'</b></div>'
+   +'<div><small>'+t('oc_rest')+'</small><b>'+fmt(sisa)+'</b></div></div>'
+   +'<div class="oc-steps">'+steps+'</div>'
+   +'<div class="oc-shop">'+escAttr(j.shop||'-')+' • '+t('price_label')+' '+priceTxt+' + '+t('fee_label')+' '+fmt(j.fee)+'</div>'
+   +'<div class="oc-actions">'
+   +(wa?'<button class="oc-wa" onclick="window.open(\''+wa+'\',\'_blank\')">💬 WhatsApp</button>':'')
+   +'<button onclick="advanceJastip('+j.id+')">'+t('advance_label')+' '+statusLabel(JSTATUS[Math.min(3,idx+1)])+' →</button>'
+   +'<button class="small danger oc-del" onclick="gulpDel(this,\'delJastip\','+j.id+')" title="'+t('btn_delete')+'">🗑</button>'
+   +'</div></div>';
+}).join(''):'<div class="empty-state"><div class="empty-icon">🛍️</div><b>'+t('empty_jastip_h')+'</b><p class="muted">'+t('empty_jastip_desc')+'</p></div>';
+updateJastipFormUI();}
 function fmtForeign(cur,v){return cur+' '+Number(v||0).toLocaleString(locale())}
 function renderRates(){let jc=document.getElementById('jCurrency');if(jc){let cur=jc.value||'JPY';jc.innerHTML=CURRENCIES.map(c=>'<option value="'+c+'">'+c+'</option>').join('');jc.value=CURRENCIES.includes(cur)?cur:'JPY'}let ic=document.getElementById('itemCur');if(ic){let cur2=ic.value||'IDR';ic.innerHTML=CURRENCIES.map(c=>'<option value="'+c+'">'+c+'</option>').join('');ic.value=CURRENCIES.includes(cur2)?cur2:'IDR'}let tc=document.getElementById('itemTravelCur');if(tc){let cur3=tc.value||'IDR';tc.innerHTML=CURRENCIES.map(c=>'<option value="'+c+'">'+c+'</option>').join('');tc.value=CURRENCIES.includes(cur3)?cur3:'IDR'}let kc=document.getElementById('kursCur');if(kc){let cur=kc.value||'USD';kc.innerHTML=CURRENCIES.filter(c=>c!=='IDR').map(c=>'<option value="'+c+'">'+c+'</option>').join('');kc.value=(CURRENCIES.includes(cur)&&cur!=='IDR')?cur:'USD'}let rl=document.getElementById('rateList');if(rl){rl.innerHTML=CURRENCIES.filter(c=>c!=='IDR').map(c=>'<div class="rate-cell"><span class="rate-chip">'+CUR_CHIP[c]+'</span><span class="rate-name">'+curName(c)+'</span><span class="rate-val"><b>1 '+c+'</b> = '+fmt(rates[c]||0)+'</span><button class="small" onclick="editRate(\''+c+'\')">'+(lang==='en'?'Edit':'Ubah')+'</button></div>').join('')}let ku=document.getElementById('kursUpdated');if(ku){ku.textContent=ratesUpdated?t('kurs_updated').replace('{d}',new Date(ratesUpdated).toLocaleString(locale())):t('kurs_updated_never')}updateKursConvert();updateJastipEstimate()}
 function updateKursConvert(){let el=document.getElementById('kursResult');if(!el)return;let amt=Number(document.getElementById('kursAmount').value||0),cur=document.getElementById('kursCur').value||'USD';el.textContent=t('kurs_result').replace('{amount}',amt.toLocaleString(locale())).replace('{cur}',cur).replace('{idr}',fmt(Math.round(amt*(rates[cur]||1))))}
@@ -1543,6 +1633,10 @@ I18N.id.jo_limit_hit='Nomor ini sudah punya 3 pesanan aktif. Tunggu selesai dulu
 I18N.id.jo_fail='Pesanan belum terkirim. Coba lagi sebentar lagi ya.';I18N.en.jo_fail='Your order was not sent. Please try again shortly.';I18N.zh.jo_fail='订单未发送，请稍后再试。';I18N.ja.jo_fail='注文を送信できませんでした。少し待って再試行してください。';
 I18N.id.jo_sending='Mengirim…';I18N.en.jo_sending='Sending…';I18N.zh.jo_sending='发送中…';I18N.ja.jo_sending='送信中…';
 I18N.id.jo_copy='📋 Salin kode';I18N.en.jo_copy='📋 Copy code';I18N.zh.jo_copy='📋 复制代码';I18N.ja.jo_copy='📋 コードをコピー';
+I18N.id.oc_budget='Budget';I18N.en.oc_budget='Budget';I18N.zh.oc_budget='预算';I18N.ja.oc_budget='予算';
+I18N.id.oc_dp='DP 50%';I18N.en.oc_dp='50% deposit';I18N.zh.oc_dp='50% 定金';I18N.ja.oc_dp='手付金50%';
+I18N.id.oc_rest='Sisa';I18N.en.oc_rest='Remaining';I18N.zh.oc_rest='余款';I18N.ja.oc_rest='残り';
+
 I18N.id.jo_copied='✅ Kode tersalin';I18N.en.jo_copied='✅ Code copied';I18N.zh.jo_copied='✅ 代码已复制';I18N.ja.jo_copied='✅ コピーしました';
 I18N.id.jo_last='Pesanan terakhirmu';I18N.en.jo_last='Your last order';I18N.zh.jo_last='你的上一笔订单';I18N.ja.jo_last='前回の注文';
 
