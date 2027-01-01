@@ -20,6 +20,7 @@ function doGet(e) {
     var orders = [];
     for (var r = 1; r < values.length; r++) {
       if (!values[r][0]) continue;
+      if (String(values[r][8] || '') === 'Batal') continue;
       orders.push({
         kode: String(values[r][0]), nama: String(values[r][2] || ''),
         telepon: String(values[r][3] || ''), barang: String(values[r][4] || ''),
@@ -29,6 +30,20 @@ function doGet(e) {
       });
     }
     return json_({ ok: true, orders: orders });
+  }
+  if (p.action === 'cancel') {
+    if (!ADMIN_KEY || p.key !== ADMIN_KEY) return json_({ ok: false, error: 'key' });
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    var vals = sh.getDataRange().getValues();
+    var changed = 0;
+    for (var i = 1; i < vals.length; i++) {
+      if (String(vals[i][0]) === String(p.code || '') &&
+          (!p.item || String(vals[i][4] || '') === String(p.item))) {
+        sh.getRange(i + 1, 9).setValue('Batal');
+        changed++;
+      }
+    }
+    return json_({ ok: true, changed: changed });
   }
   return json_({ ok: true, service: 'liburan-seru-jastip' });
 }
