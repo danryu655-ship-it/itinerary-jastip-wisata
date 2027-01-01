@@ -9,7 +9,27 @@ var SHEET_NAME = 'Pesanan';
 var MAX_ACTIVE_PER_PHONE = 3;
 var MAX_ITEMS = 10;
 
-function doGet() {
+var ADMIN_KEY = 'GANTI_KUNCI_RAHASIA'; // kunci sinkron APK, jangan commit nilai aslinya
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.action === 'list') {
+    if (!ADMIN_KEY || p.key !== ADMIN_KEY) return json_({ ok: false, error: 'key' });
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    var values = sheet.getDataRange().getValues();
+    var orders = [];
+    for (var r = 1; r < values.length; r++) {
+      if (!values[r][0]) continue;
+      orders.push({
+        kode: String(values[r][0]), nama: String(values[r][2] || ''),
+        telepon: String(values[r][3] || ''), barang: String(values[r][4] || ''),
+        budget: Number(values[r][5]) || 0, total: Number(values[r][6]) || 0,
+        dp: Number(values[r][7]) || 0, status: String(values[r][8] || ''),
+        statusBayar: String(values[r][9] || '')
+      });
+    }
+    return json_({ ok: true, orders: orders });
+  }
   return json_({ ok: true, service: 'liburan-seru-jastip' });
 }
 
