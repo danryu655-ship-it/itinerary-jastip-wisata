@@ -1193,9 +1193,31 @@ function renderJoForm(){
    +(joItems.length<10?'<button class="jo-add" onclick="joCollect();joItems.push({n:\'\',b:\'\'});renderJoForm()">'+t('jo_add')+' ('+joItems.length+'/10)</button>':'')
    +'<div class="jo-dp">'+t('jo_total')+': <b>'+fmt(joTotal())+'</b><br>'+t('jo_dp')+' ('+fmt(Math.round(joTotal()/2))+'). '+t('jo_dp_note')+'</div>'
    +'<button class="jo-submit" id="joSubmit" onclick="submitJo()">'+t('jo_submit')+'</button>'
-   +'<p style="opacity:.7;font-size:13px;text-align:center">'+t('jo_limit')+'</p>';
+   +'<p style="opacity:.7;font-size:13px;text-align:center">'+t('jo_limit')+'</p>'+joLastHtml();
+}
+
+function joCopyCode(code,btn){
+  function done(){if(btn)btn.textContent=t('jo_copied')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){joCopyFallback(code);done()});
+  }else{joCopyFallback(code);done()}
+}
+function joCopyFallback(code){
+  var ta=document.createElement('textarea');ta.value=code;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
+function joLastHtml(){
+  var last=null;
+  try{last=JSON.parse(localStorage.getItem('ijw-jastip-last')||'null')}catch(e){}
+  if(!last||!last.code)return '';
+  return '<div class="jo-dp" style="text-align:center">'+t('jo_last')+': <b>'+escAttr(last.code)+'</b>'
+   +' · '+fmt(last.total||0)
+   +'<button class="jo-add" onclick="joCopyCode(\''+escAttr(last.code)+'\',this)">'+t('jo_copy')+'</button></div>';
 }
 async function submitJo(){
+
   joCollect();
   var name=document.getElementById('joName').value.trim();
   var phone=document.getElementById('joPhone').value.trim();
@@ -1210,11 +1232,13 @@ async function submitJo(){
       body:JSON.stringify({name:name,phone:phone,items:items,hp:hp})});
     var d=await r.json();
     if(d.ok){
+      try{localStorage.setItem('ijw-jastip-last',JSON.stringify({code:d.code,total:d.total,dp:d.dp,at:Date.now()}))}catch(e){}
       document.getElementById('joBox').innerHTML='<div class="jo-dp" style="text-align:center;margin-top:40px">'
        +'<div style="font-size:20px;font-weight:900">'+t('jo_ok')+'</div>'
        +'<div style="opacity:.75;margin-top:8px">'+t('jo_code')+'</div><div class="jo-code">'+escAttr(d.code)+'</div>'
        +'<div>'+t('jo_total')+': <b>'+fmt(d.total)+'</b> · DP: <b>'+fmt(d.dp)+'</b></div>'
-       +'<p style="opacity:.75;font-size:13px">'+t('jo_ok_note')+'</p></div>'
+       +'<p style="opacity:.75;font-size:13px">'+t('jo_ok_note')+'</p>'
+       +'<button class="jo-add" onclick="joCopyCode(\''+escAttr(d.code)+'\',this)">'+t('jo_copy')+'</button></div>'
        +'<button class="jo-submit" onclick="joItems=[{n:\'\',b:\'\'}];joBack()">'+t('jo_back')+'</button>';
     }else if(d.error==='limit'){alert(t('jo_limit_hit'));btn.disabled=false;btn.textContent=t('jo_submit')}
     else{alert(t('jo_fail'));btn.disabled=false;btn.textContent=t('jo_submit')}
@@ -1518,6 +1542,10 @@ I18N.id.jo_fill='Isi nama, nomor telepon, dan minimal 1 barang dulu ya.';I18N.en
 I18N.id.jo_limit_hit='Nomor ini sudah punya 3 pesanan aktif. Tunggu selesai dulu ya.';I18N.en.jo_limit_hit='This number already has 3 active orders. Please wait until one finishes.';I18N.zh.jo_limit_hit='该号码已有 3 个进行中的订单，请等其完成。';I18N.ja.jo_limit_hit='この番号には有効な注文がすでに3件あります。完了までお待ちください。';
 I18N.id.jo_fail='Pesanan belum terkirim. Coba lagi sebentar lagi ya.';I18N.en.jo_fail='Your order was not sent. Please try again shortly.';I18N.zh.jo_fail='订单未发送，请稍后再试。';I18N.ja.jo_fail='注文を送信できませんでした。少し待って再試行してください。';
 I18N.id.jo_sending='Mengirim…';I18N.en.jo_sending='Sending…';I18N.zh.jo_sending='发送中…';I18N.ja.jo_sending='送信中…';
+I18N.id.jo_copy='📋 Salin kode';I18N.en.jo_copy='📋 Copy code';I18N.zh.jo_copy='📋 复制代码';I18N.ja.jo_copy='📋 コードをコピー';
+I18N.id.jo_copied='✅ Kode tersalin';I18N.en.jo_copied='✅ Code copied';I18N.zh.jo_copied='✅ 代码已复制';I18N.ja.jo_copied='✅ コピーしました';
+I18N.id.jo_last='Pesanan terakhirmu';I18N.en.jo_last='Your last order';I18N.zh.jo_last='你的上一笔订单';I18N.ja.jo_last='前回の注文';
+
 
 I18N.id.route_sub='Tiap ruas memakai Depart by aktivitasnya. Ketuk ruas untuk membuka rutenya di Google Maps dengan mode yang benar.';I18N.en.route_sub='Each leg uses its activity Depart by mode. Tap a leg to open it in Google Maps with the right mode.';I18N.zh.route_sub='每段使用该活动的出发方式。点按一段，即可在 Google 地图中以正确方式打开。';I18N.ja.route_sub='各区間はアクティビティの移動手段を使います。区間をタップすると、正しい手段で Google マップが開きます。';
 I18N.id.route_full='Buka rantai penuh di Google Maps';I18N.en.route_full='Open the full chain in Google Maps';I18N.zh.route_full='在 Google 地图中打开完整路线';I18N.ja.route_full='全ルートを Google マップで開く';
