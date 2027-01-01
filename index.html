@@ -644,7 +644,7 @@ body.dark #landingGate{color:#eef7ff}
 <p class="muted" id="jEstimate"></p>
 <button onclick="addJastip()" style="margin-top:12px" data-i18n="btn_add_jastip">+ Tambah Titipan</button> <button class="ghost" id="jastipCancelBtn" onclick="cancelJastipForm()" data-i18n="btn_cancel">Batal</button>
 </div>
-<div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
+<div class="card"><div class="jastip-list-head"><div><h3 data-i18n="jastip_list_h">Daftar Jastip 📦</h3><p class="muted jastip-list-sub" data-i18n="jastip_list_sub">Semua titipan belanja yang sedang dicari dan dibawa pulang.</p></div><button id="syncJastipBtn" onclick="syncJastipOrders(this)" style="display:none">📥 Ambil pesanan masuk</button> <button id="newJastipBtn" onclick="scrollToJastipForm()" data-i18n="btn_new_jastip">+ Titipan baru</button></div><div id="jastipFilters" class="filter-pills"></div><div id="jastipSummary" class="muted"></div><div id="jastipList"></div></div>
 <div class="card">
 <div class="kurs-head"><h3 data-i18n="kurs_h">💱 Kurs &amp; Konverter</h3><div class="kurs-actions"><button onclick="refreshRates()" data-i18n="btn_refresh_rates">🔄 Perbarui online</button><button class="ghost" onclick="resetRates()" data-i18n="btn_reset_rates">Reset ke default</button></div></div>
 <p class="muted" data-i18n="kurs_note">Kurs perkiraan dari aplikasi lama (Nov 2026), tersimpan di browser kamu. Bisa diubah manual atau diperbarui online via open.er-api.com.</p>
@@ -1221,6 +1221,42 @@ async function submitJo(){
   }catch(e){alert(t('jo_fail'));btn.disabled=false;btn.textContent=t('jo_submit')}
 }
 if(isPublicWeb()){document.getElementById('landingGate').classList.add('open')}
+
+async function syncJastipOrders(btn){
+  if(!JASTIP_ENDPOINT){alert(t('jo_fail'));return}
+  var key='';
+  try{key=localStorage.getItem('ijw-jastip-key')||''}catch(e){}
+  if(!key){
+    key=(prompt('Masukkan kunci sinkron jastip (sekali saja, tersimpan di HP ini):')||'').trim();
+    if(!key)return;
+    try{localStorage.setItem('ijw-jastip-key',key)}catch(e){}
+  }
+  if(btn){btn.disabled=true;btn.textContent='⏳ Mengambil…'}
+  try{
+    var r=await fetch(JASTIP_ENDPOINT+'?action=list&key='+encodeURIComponent(key));
+    var d=await r.json();
+    if(!d.ok){
+      try{localStorage.removeItem('ijw-jastip-key')}catch(e){}
+      alert('Kunci salah atau pesanan belum bisa diambil. Coba lagi ya.');
+      return;
+    }
+    var added=0;
+    (d.orders||[]).forEach(function(o){
+      var exists=jastip.some(function(j){return j.orderCode===o.kode&&j.item===o.barang});
+      if(exists)return;
+      jastip.push({id:Date.now()+added,name:o.nama,item:o.barang,
+        shop:'Website '+o.kode+(o.telepon?' · '+o.telepon:''),
+        currency:'IDR',priceForeign:Number(o.budget)||0,priceIDR:Number(o.budget)||0,
+        price:Number(o.budget)||0,fee:0,priority:'Normal',status:'Dicari',
+        pay:o.statusBayar||'Belum Bayar',orderCode:o.kode,phone:o.telepon||''});
+      added++;
+    });
+    save('ijw_jastip',jastip);renderJastip();
+    alert(added?('✅ '+added+' pesanan baru masuk ke Daftar Jastip.'):'Tidak ada pesanan baru.');
+  }catch(e){alert(t('jo_fail'))}
+  finally{if(btn){btn.disabled=false;btn.textContent='📥 Ambil pesanan masuk'}}
+}
+if(!isPublicWeb()){var _sb=document.getElementById('syncJastipBtn');if(_sb)_sb.style.display=''}
 async function calcTravelForm(){let tid=document.getElementById('itemTrip').value;let st=document.getElementById('mapStatus');if(!tid){alert(t('alert_make_trip_first'));return}let tr=trips.find(x=>String(x.id)===String(tid));let title=document.getElementById('itemTitle').value.trim();if(!title){alert(t('map_calc_need'));return}let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';let origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti);document.getElementById('itemOrigin').value=origin;let mode=document.getElementById('itemMode').value||'mobil';st.textContent=t('map_calc_working');let dest=title;if(editingItem){let eit=tr.items.find(x=>String(x.id)===String(editingItem.iid));if(eit&&eit.location)dest=eit.location;}try{let r=await calcRoute(origin,dest,tr.city,mode);if(!r.ok){st.textContent=t('map_calc_fail');return}document.getElementById('itemDist').value=r.dist.toFixed(1);if(r.line){document.getElementById('itemTravelMin').value='';formTravelSrc='line';st.textContent=t('map_calc_line').replace('{mode}',modeLabel(mode)).replace('{dist}',fmtKm(r.dist))}else{document.getElementById('itemTravelMin').value=r.min;formTravelSrc='map';st.textContent=t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(mode))}}catch(e){st.textContent=t('map_calc_error')}updateTimePreview()}
 async function calcTravelFor(tid,iid,btn){if(btn){btn.disabled=true;btn.textContent='⏳';}let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let it=tr.items.find(x=>String(x.id)===String(iid));if(!it)return;let day=tr.items.filter(i=>i.date===it.date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));let pos=day.findIndex(x=>String(x.id)===String(iid));let origin=pos>0?(day[pos-1].location||day[pos-1].title):(it.origin||dayHotel(tr,it.date)||tripHotelAddr(tr)||'Hotel');let dest=it.location||it.title;try{let r=await calcRoute(origin,dest,tr.city,it.mode||'mobil');if(!r.ok){alert(t('map_calc_fail'));return}it.dist=Number(r.dist.toFixed(1));if(r.line){it.travelMin=null;it.travelSrc='line';alert(t('map_calc_line').replace('{mode}',modeLabel(it.mode||'mobil')).replace('{dist}',fmtKm(r.dist)))}else{it.travelMin=r.min;it.travelSrc='map';alert(t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(it.mode||'mobil')))}save('ijw_trips',trips);renderAll()}catch(e){alert(t('map_calc_error'))}finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='🗺️'}}}
 function fmtDurFull(min){min=Math.round(Number(min)||0);if(lang==='en'){if(min<=60)return min+(min===1?' minute':' minutes');let h=Math.floor(min/60),m=min%60;return h+(h===1?' hour':' hours')+(m?' '+m+(m===1?' minute':' minutes'):'')}if(min<=60)return min+' menit';let h=Math.floor(min/60),m=min%60;return h+' jam'+(m?' '+m+' menit':'')}
