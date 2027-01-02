@@ -692,6 +692,7 @@ body.dark #landingGate{color:#eef7ff}
 <p class="muted" style="margin-top:12px"><b data-i18n="travel_section_h">🧭 Perjalanan menuju aktivitas ini</b></p>
 <div class="row"><div><label data-i18n="lbl_duration">Durasi (menit)</label><input id="itemDur" type="number" min="0" value="60" oninput="updateTimePreview()"></div><div><label data-i18n="lbl_mode">Moda transportasi</label><select id="itemMode"><option value="jalan" data-i18n="mode_walk">Jalan kaki</option><option value="motor" data-i18n="mode_motor">Motor</option><option value="mobil" selected data-i18n="mode_car">Mobil</option><option value="kereta" data-i18n="mode_train">Kereta</option><option value="pesawat" data-i18n="mode_plane">Pesawat</option></select></div></div>
 <label data-i18n="lbl_origin">Titik berangkat</label><input id="itemOrigin" placeholder="cth: Hotel" data-i18n-ph="ph_origin" oninput="originAuto=false">
+<label data-i18n="lbl_dest">Tujuan / Lokasi</label><input id="itemLocation" placeholder="cth: Bandara Chubu Centrair, Nagoya" data-i18n-ph="ph_dest">
 <label data-i18n="lbl_activity">Judul kegiatan</label><input id="itemTitle" placeholder="cth: Kastil Osaka" data-i18n-ph="ph_item_title">
 <div class="row"><div><label data-i18n="lbl_cat">Kategori</label><select id="itemCat"><option>wisata</option><option>makan</option><option>hotel</option><option>transport</option><option>belanja</option></select></div><div><label data-i18n="lbl_cost">Biaya</label><input id="itemCost" type="number" value="0"></div></div>
 <p class="muted" id="perPersonHint" style="display:none" data-i18n="per_person_hint">Biaya diisi per orang — total dihitung otomatis × jumlah orang.</p>
@@ -889,7 +890,7 @@ function showTab(id,btn){showTripForm=false;showJastipForm=false;editingTrip=nul
 function escAttr(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function tripHotel(tr){return hotels[String(tr.id)]||null}
 function tripHotelAddr(tr){let h=tripHotel(tr);if(!h)return '';return (h.address||h.name||'').trim()}
-function hotelDayDate(tr){let p=String(tr.start).split('-');let d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-1);return dayISO(d)}
+function hotelDayDate(tr){return tr.start}
 function saveHotel(tid){let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;editingHotel=null;let n=document.getElementById('hotelName-'+tid),a=document.getElementById('hotelAddr-'+tid);let name=n?n.value.trim():'',addr=a?a.value.trim():'';if(!name&&!addr){delete hotels[String(tid)]}else{hotels[String(tid)]={name:name,address:addr}}save('ijw_hotels',hotels);renderAll()}
 function hotelCardHtml(tr){let h=tripHotel(tr);let hd=hotelDayDate(tr);let saved=h&&(h.name||h.address);let editing=editingHotel===String(tr.id)||!saved;if(editing){return '<div class="hotel-card"><h3>🏨 '+t('hotel_card_h')+' — '+fmtDate(hd)+'</h3><div class="hgrid"><div><label>'+t('lbl_hotel_name')+'</label><input id="hotelName-'+tr.id+'" value="'+escAttr(h?h.name:'')+'" placeholder="'+t('ph_hotel_name')+'"></div><div><label>'+t('lbl_hotel_addr')+'</label><input id="hotelAddr-'+tr.id+'" value="'+escAttr(h?h.address:'')+'" placeholder="'+t('ph_hotel_addr')+'"></div></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveHotel('+tr.id+')">'+t('btn_save_hotel')+'</button>'+(saved?'<button class="ghost" onclick="editingHotel=null;renderAll()">'+t('btn_cancel')+'</button>':'')+'</div></div>'}return '<div class="hotel-card"><h3>🏨 '+t('hotel_card_h')+' — '+fmtDate(hd)+'</h3><div style="margin-top:8px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0">'+(h.name?'<p class="hname">'+escAttr(h.name)+'</p>':'')+(h.address?'<p class="haddr">'+escAttr(h.address)+'</p>':'')+'</div><button class="day-print" onclick="editingHotel=\''+tr.id+'\';renderAll()">'+t('btn_edit')+'</button></div></div>'}
 function dayHotel(tr,d){return (tr.dayHotels&&tr.dayHotels[d])||''}
@@ -1082,7 +1083,7 @@ function openAddItem(tid,date){
   document.getElementById('itemMode').value='mobil';
   document.getElementById('itemDist').value='';
   document.getElementById('itemTravelMin').value='';
-  document.getElementById('itemOrigin').value='';
+  document.getElementById('itemOrigin').value='';document.getElementById('itemLocation').value='';
   document.getElementById('itemTravelCost').value='';
   document.getElementById('itemTravelCur').value='IDR';
   document.getElementById('itemDepartTime').value='';
@@ -1106,6 +1107,7 @@ function openEditItem(tid,iid){
   document.getElementById('itemDur').value=(it.dur!=null?it.dur:60);
   document.getElementById('itemMode').value=it.mode||'mobil';
   document.getElementById('itemOrigin').value=it.origin||'';
+  document.getElementById('itemLocation').value=it.location||'';
   document.getElementById('itemDist').value=(it.dist!=null?it.dist:'');
   document.getElementById('itemTravelMin').value=(it.travelMin!=null?it.travelMin:'');
   document.getElementById('itemTravelCost').value=(it.travelCost!=null?it.travelCost:'');
@@ -1123,7 +1125,7 @@ function cancelItemEdit(){
   document.getElementById('itemTitle').value='';
   document.getElementById('itemDist').value='';
   document.getElementById('itemTravelMin').value='';
-  document.getElementById('itemOrigin').value='';
+  document.getElementById('itemOrigin').value='';document.getElementById('itemLocation').value='';
   document.getElementById('itemTravelCost').value='';
   document.getElementById('itemDepartTime').value='';
   document.getElementById('mapStatus').textContent='';
@@ -1135,7 +1137,8 @@ function saveItem(){
   let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;
   let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value,title=document.getElementById('itemTitle').value.trim(),cat=document.getElementById('itemCat').value,cost=Number(document.getElementById('itemCost').value||0),cur=document.getElementById('itemCur').value||'IDR',dur=Number(document.getElementById('itemDur').value||0),mode=document.getElementById('itemMode').value||'mobil',dist=parseFloat(document.getElementById('itemDist').value),tmin=parseInt(document.getElementById('itemTravelMin').value,10),origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti),tcost=parseFloat(document.getElementById('itemTravelCost').value),tcur=document.getElementById('itemTravelCur').value||cur,dep=document.getElementById('itemDepartTime').value||'';
   if(!title){alert(t('alert_fill_activity'));return}
-  let data={date:d,time:ti,title:title,cat:cat,cost:cost,cur:cur,dur:dur,mode:mode,origin:origin,dist:isNaN(dist)?null:dist,travelMin:isNaN(tmin)?null:tmin,travelSrc:(isNaN(dist)&&isNaN(tmin))?null:formTravelSrc,travelCost:isNaN(tcost)?null:tcost,travelCur:tcur,departTime:dep};
+  let location=document.getElementById('itemLocation').value.trim();
+  let data={date:d,time:ti,title:title,location:location,cat:cat,cost:cost,cur:cur,dur:dur,mode:mode,origin:origin,dist:isNaN(dist)?null:dist,travelMin:isNaN(tmin)?null:tmin,travelSrc:(isNaN(dist)&&isNaN(tmin))?null:formTravelSrc,travelCost:isNaN(tcost)?null:tcost,travelCur:tcur,departTime:dep};
   let it=null;
   if(editingItem&&String(editingItem.tid)===String(tid)){it=tr.items.find(x=>String(x.id)===String(editingItem.iid));editingItem=null;}
   if(it){Object.assign(it,data);}else{tr.items.push(Object.assign({id:Date.now(),done:false},data));}
@@ -1145,7 +1148,7 @@ function saveItem(){
   document.getElementById('itemTitle').value='';
   document.getElementById('itemDist').value='';
   document.getElementById('itemTravelMin').value='';
-  document.getElementById('itemOrigin').value='';
+  document.getElementById('itemOrigin').value='';document.getElementById('itemLocation').value='';
   document.getElementById('itemTravelCost').value='';
   document.getElementById('itemDepartTime').value='';
   originAuto=true;document.getElementById('mapStatus').textContent='';formTravelSrc='manual';travelCurTouched=false;
@@ -1494,7 +1497,7 @@ async function syncJastipOrders(btn){
   finally{if(btn){btn.disabled=false;btn.textContent='📥 Ambil pesanan masuk'}}
 }
 if(!isPublicWeb()){var _sb=document.getElementById('syncJastipBtn');if(_sb)_sb.style.display=''}
-async function calcTravelForm(){let tid=document.getElementById('itemTrip').value;let st=document.getElementById('mapStatus');if(!tid){alert(t('alert_make_trip_first'));return}let tr=trips.find(x=>String(x.id)===String(tid));let title=document.getElementById('itemTitle').value.trim();if(!title){alert(t('map_calc_need'));return}let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';let origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti);document.getElementById('itemOrigin').value=origin;let mode=document.getElementById('itemMode').value||'mobil';st.textContent=t('map_calc_working');let dest=title;if(editingItem){let eit=tr.items.find(x=>String(x.id)===String(editingItem.iid));if(eit&&eit.location)dest=eit.location;}try{let r=await calcRoute(origin,dest,tr.city,mode);if(!r.ok){st.textContent=t('map_calc_fail');return}document.getElementById('itemDist').value=r.dist.toFixed(1);if(r.line){document.getElementById('itemTravelMin').value='';formTravelSrc='line';st.textContent=t('map_calc_line').replace('{mode}',modeLabel(mode)).replace('{dist}',fmtKm(r.dist))}else{document.getElementById('itemTravelMin').value=r.min;formTravelSrc='map';st.textContent=t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(mode))}}catch(e){st.textContent=t('map_calc_error')}updateTimePreview()}
+async function calcTravelForm(){let tid=document.getElementById('itemTrip').value;let st=document.getElementById('mapStatus');if(!tid){alert(t('alert_make_trip_first'));return}let tr=trips.find(x=>String(x.id)===String(tid));let title=document.getElementById('itemTitle').value.trim();if(!title){alert(t('map_calc_need'));return}let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';let origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti);document.getElementById('itemOrigin').value=origin;let mode=document.getElementById('itemMode').value||'mobil';st.textContent=t('map_calc_working');let dest=document.getElementById('itemLocation').value.trim()||title;try{let r=await calcRoute(origin,dest,tr.city,mode);if(!r.ok){st.textContent=t('map_calc_fail');return}document.getElementById('itemDist').value=r.dist.toFixed(1);if(r.line){document.getElementById('itemTravelMin').value='';formTravelSrc='line';st.textContent=t('map_calc_line').replace('{mode}',modeLabel(mode)).replace('{dist}',fmtKm(r.dist))}else{document.getElementById('itemTravelMin').value=r.min;formTravelSrc='map';st.textContent=t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(mode))}}catch(e){st.textContent=t('map_calc_error')}updateTimePreview()}
 async function calcTravelFor(tid,iid,btn){if(btn){btn.disabled=true;btn.textContent='⏳';}let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let it=tr.items.find(x=>String(x.id)===String(iid));if(!it)return;let day=tr.items.filter(i=>i.date===it.date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));let pos=day.findIndex(x=>String(x.id)===String(iid));let origin=pos>0?(day[pos-1].location||day[pos-1].title):(it.origin||dayHotel(tr,it.date)||tripHotelAddr(tr)||'Hotel');let dest=it.location||it.title;try{let r=await calcRoute(origin,dest,tr.city,it.mode||'mobil');if(!r.ok){alert(t('map_calc_fail'));return}it.dist=Number(r.dist.toFixed(1));if(r.line){it.travelMin=null;it.travelSrc='line';alert(t('map_calc_line').replace('{mode}',modeLabel(it.mode||'mobil')).replace('{dist}',fmtKm(r.dist)))}else{it.travelMin=r.min;it.travelSrc='map';alert(t('map_calc_ok').replace('{dist}',fmtKm(r.dist)).replace('{min}',r.min).replace('{mode}',modeLabel(it.mode||'mobil')))}save('ijw_trips',trips);renderAll()}catch(e){alert(t('map_calc_error'))}finally{if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='🗺️'}}}
 function fmtDurFull(min){min=Math.round(Number(min)||0);if(lang==='en'){if(min<=60)return min+(min===1?' minute':' minutes');let h=Math.floor(min/60),m=min%60;return h+(h===1?' hour':' hours')+(m?' '+m+(m===1?' minute':' minutes'):'')}if(min<=60)return min+' menit';let h=Math.floor(min/60),m=min%60;return h+' jam'+(m?' '+m+' menit':'')}
 function fmtDurMin(min){min=Math.round(Number(min)||0);return lang==='en'?(min+(min===1?' minute':' minutes')):(min+' menit')}
@@ -1833,6 +1836,9 @@ I18N.id.jo_fail='Pesanan belum terkirim. Coba lagi sebentar lagi ya.';I18N.en.jo
 I18N.id.jo_sending='Mengirim…';I18N.en.jo_sending='Sending…';I18N.zh.jo_sending='发送中…';I18N.ja.jo_sending='送信中…';
 I18N.id.jo_copy='📋 Salin kode';I18N.en.jo_copy='📋 Copy code';I18N.zh.jo_copy='📋 复制代码';I18N.ja.jo_copy='📋 コードをコピー';
 I18N.id.oc_budget='Budget';I18N.en.oc_budget='Budget';I18N.zh.oc_budget='预算';I18N.ja.oc_budget='予算';
+I18N.id.lbl_dest='Tujuan / Lokasi';I18N.en.lbl_dest='Destination / Place';I18N.zh.lbl_dest='目的地 / 地点';I18N.ja.lbl_dest='目的地 / 場所';
+I18N.id.ph_dest='cth: Bandara Chubu Centrair, Nagoya';I18N.en.ph_dest='e.g. Chubu Centrair Airport, Nagoya';I18N.zh.ph_dest='例：中部国际机场，名古屋';I18N.ja.ph_dest='例：中部国際空港、名古屋';
+
 I18N.id.tab_calendar='📅 Kalender';I18N.en.tab_calendar='📅 Calendar';I18N.zh.tab_calendar='📅 日历';I18N.ja.tab_calendar='📅 カレンダー';
 I18N.id.tab_expense='💸 Pengeluaran';I18N.en.tab_expense='💸 Expenses';I18N.zh.tab_expense='💸 支出';I18N.ja.tab_expense='💸 支出';
 I18N.id.th_share='Bagikan';I18N.en.th_share='Share';I18N.zh.th_share='分享';I18N.ja.th_share='共有';
