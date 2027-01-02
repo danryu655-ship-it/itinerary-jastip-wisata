@@ -690,13 +690,13 @@ body.dark #landingGate{color:#eef7ff}
 <h3 id="itemFormTitle" data-i18n="add_item_h">Tambah Item Itinerary</h3>
 <label data-i18n="lbl_pick_trip">Pilih trip</label><select id="itemTrip" onchange="prefillOrigin()"></select>
 <div class="row"><div><label data-i18n="lbl_date">Tanggal</label><input id="itemDate" type="date" onchange="prefillOrigin()"></div><div><label data-i18n="lbl_time">Jam mulai</label><input id="itemTime" type="time" value="09:00" onchange="prefillOrigin();updateTimePreview()" oninput="updateTimePreview()"></div></div>
+<div id="titleWrap"><label data-i18n="lbl_activity">Judul kegiatan</label><input id="itemTitle" placeholder="cth: Kastil Osaka" data-i18n-ph="ph_item_title"></div>
 <label data-i18n="lbl_cat">Kategori</label><select id="itemCat"><option>wisata</option><option>makan</option><option>hotel</option><option>transport</option><option>belanja</option></select>
 <p class="muted" style="margin-top:12px"><b data-i18n="travel_section_h">🧭 Perjalanan menuju aktivitas ini</b></p>
 <div class="row"><div><label data-i18n="lbl_duration">Durasi (menit)</label><input id="itemDur" type="number" min="0" value="60" oninput="updateTimePreview()"></div><div><label data-i18n="lbl_mode">Moda transportasi</label><select id="itemMode" onchange="updatePlaneFields()"><option value="jalan" data-i18n="mode_walk">Jalan kaki</option><option value="motor" data-i18n="mode_motor">Motor</option><option value="mobil" selected data-i18n="mode_car">Mobil</option><option value="kereta" data-i18n="mode_train">Kereta</option><option value="pesawat" data-i18n="mode_plane">Pesawat</option></select></div></div>
 <label data-i18n="lbl_origin">Titik berangkat</label><input id="itemOrigin" placeholder="cth: Hotel" data-i18n-ph="ph_origin" oninput="originAuto=false">
 <label data-i18n="lbl_dest">Tujuan / Lokasi</label><input id="itemLocation" placeholder="cth: Bandara Chubu Centrair, Nagoya" data-i18n-ph="ph_dest">
 <label data-i18n="lbl_booking">Nomor booking (wajib untuk pesawat)</label><input id="itemBooking" placeholder="cth: ABC123" data-i18n-ph="ph_booking" style="text-transform:uppercase">
-<div id="titleWrap"><label data-i18n="lbl_activity">Judul kegiatan</label><input id="itemTitle" placeholder="cth: Kastil Osaka" data-i18n-ph="ph_item_title"></div>
 <div class="row" id="catCostRow"><div><label data-i18n="lbl_cost">Biaya</label><input id="itemCost" type="number" value="0"></div></div>
 <p class="muted" id="perPersonHint" style="display:none" data-i18n="per_person_hint">Biaya diisi per orang — total dihitung otomatis × jumlah orang.</p>
 <div class="row"><div id="costCurWrap"><label data-i18n="lbl_cost_cur">Mata uang biaya</label><select id="itemCur" onchange="syncTravelCur()"></select></div><div><label data-i18n="lbl_dist">Jarak dari tempat sebelumnya (km)</label><input id="itemDist" type="number" min="0" step="0.1" placeholder="cth: 3.2" oninput="formTravelSrc='manual'"></div></div>
@@ -1172,7 +1172,7 @@ function cancelItemEdit(){
 function updatePlaneFields(){
   var plane=document.getElementById('itemMode').value==='pesawat';
   if(plane)document.getElementById('itemCat').value='transport';
-  ['titleWrap','catCostRow','costCurWrap','travelCostRow'].forEach(function(id){
+  ['catCostRow','costCurWrap','travelCostRow'].forEach(function(id){
     var el=document.getElementById(id);if(el)el.style.display=plane?'none':'';
   });
   var hint=document.getElementById('perPersonHint');
