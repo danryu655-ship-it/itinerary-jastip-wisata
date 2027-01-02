@@ -899,8 +899,7 @@ function setDayHotel(tid,d,val){let tr=trips.find(x=>String(x.id)===String(tid))
 function defaultOrigin(tr,d,ti){let prev=tr.items.filter(i=>i.date===d&&(i.time||'00:00')<(ti||'09:00')).sort((a,b)=>(a.time||'').localeCompare(b.time||''));if(prev.length)return prev[prev.length-1].title;return dayHotel(tr,d)||tripHotelAddr(tr)||'Hotel'}
 function itemOriginTitle(tr,its,idx){if(idx>0)return its[idx-1].title;let i=its[idx];return i.origin||dayHotel(tr,i.date)||tripHotelAddr(tr)||'Hotel'}
 let originAuto=true;let editingItem=null;let formSlot=null;
-function prefillOrigin(){let o=document.getElementById('itemOrigin');if(!o||!originAuto)return;let tid=document.getElementById('itemTrip').value;if(!tid)return;let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let location=document.getElementById('itemLocation').value.trim(),booking=document.getElementById('itemBooking').value.trim().toUpperCase();
-  let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';o.value=defaultOrigin(tr,d,ti);updateItemFormUI()}
+function prefillOrigin(){let o=document.getElementById('itemOrigin');if(!o||!originAuto)return;let tid=document.getElementById('itemTrip').value;if(!tid)return;let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';o.value=defaultOrigin(tr,d,ti);updateItemFormUI()}
 function dayISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function daysBetween(a,b){let pa=String(a).split('-'),pb=String(b).split('-');let d=new Date(+pa[0],+pa[1]-1,+pa[2]),e=new Date(+pb[0],+pb[1]-1,+pb[2]);let out=[];while(d<=e){out.push(dayISO(d));d.setDate(d.getDate()+1)}return out}
 let editingTrip=null;
@@ -1147,6 +1146,7 @@ function updatePlaneFields(){
 function saveItem(){
   let tid=document.getElementById('itemTrip').value;if(!tid){alert(t('alert_make_trip_first'));return}
   let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;
+  let location=document.getElementById('itemLocation').value.trim(),booking=document.getElementById('itemBooking').value.trim().toUpperCase();
   let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value,title=document.getElementById('itemTitle').value.trim(),cat=document.getElementById('itemCat').value,cost=Number(document.getElementById('itemCost').value||0),cur=document.getElementById('itemCur').value||'IDR',dur=Number(document.getElementById('itemDur').value||0),mode=document.getElementById('itemMode').value||'mobil',dist=parseFloat(document.getElementById('itemDist').value),tmin=parseInt(document.getElementById('itemTravelMin').value,10),origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti),tcost=parseFloat(document.getElementById('itemTravelCost').value),tcur=document.getElementById('itemTravelCur').value||cur,dep=document.getElementById('itemDepartTime').value||'';
   if(mode==='pesawat'&&!booking){alert(t('alert_booking'));document.getElementById('itemBooking').focus();return}
   if(mode==='pesawat'&&!title)title='Penerbangan '+(origin||'')+(location?' \u2192 '+location:'');
