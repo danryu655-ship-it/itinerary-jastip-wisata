@@ -298,6 +298,7 @@ body.dark .it-warn{color:#fbbf24}
 
 
 /* detail trip gaya kolaboratif (2 Jan 2027) */
+body.readonly .it-actions,body.readonly .add-act,body.readonly .day-print,body.readonly .hotel-row button,body.readonly .th-share{display:none!important}
 .trip-hero{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border-radius:20px;padding:16px;margin:12px 0}
 .trip-hero small{opacity:.85;font-weight:800;letter-spacing:.6px;font-size:11px}
 .trip-hero h3{margin:4px 0 2px;font-size:21px;color:#fff}
@@ -942,11 +943,13 @@ function checkInviteLink(){
     handleImportText(JSON.stringify(data),0);
     setTimeout(function(){
       var tr=trips.find(function(x){return x.name===(data.trip&&data.trip.name)&&x.start===(data.trip&&data.trip.start)});
-      if(tr&&name){var mem=tripMembers(tr);if(mem.indexOf(name)<0)mem.push(name);save('ijw_trips',trips);renderAll();}
+      if(tr){tr.readOnly=true;if(name){var mem=tripMembers(tr);if(mem.indexOf(name)<0)mem.push(name);}save('ijw_trips',trips);renderAll();}
     },400);
   }catch(e){}
 }
 function addTripMember(tid){
+  var _ro=(typeof trips!=='undefined')&&trips.find(function(x){return x.readOnly});
+  if(_ro&&document.body.classList.contains('readonly')){alert('Mode lihat saja — trip undangan tidak bisa diubah.');return}
   var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
   var n=(prompt('Nama peserta baru:')||'').trim();if(!n)return;
   tripMembers(tr).push(n);tr.people=tr.members.length;
@@ -957,7 +960,8 @@ function tripHeroHtml(tr){
   var avs=mem.slice(0,6).map(function(m,i){
     return '<div class="th-av c'+(i%5)+'" title="'+escAttr(m)+'">'+escAttr(m.charAt(0).toUpperCase())+'</div>';
   }).join('');
-  return '<div class="trip-hero"><small>LIBURAN SERU · TRIP BERSAMA</small>'
+  document.body.classList.toggle('readonly',!!tr.readOnly);
+  return '<div class="trip-hero"><small>LIBURAN SERU · '+(tr.readOnly?'MODE LIHAT SAJA':'TRIP BERSAMA')+'</small>'
    +'<h3>'+escAttr(tr.name)+'</h3>'
    +'<p>'+fmtDateShort(tr.start)+' – '+fmtDateShort(tr.end)+' · '+escAttr(tr.city)+' · '+mem.length+' '+t('people_unit')+'</p>'
    +'<div class="th-people">'+avs+'<span>'+escAttr(mem.join(', '))+'</span>'
@@ -1057,6 +1061,8 @@ function expenseHtml(tr){
    +(settle?'<div class="card"><h3 style="margin-top:0">'+t('exp_settle')+'</h3>'+settle+'</div>':'');
 }
 function addExpense(tid){
+  var _ro=(typeof trips!=='undefined')&&trips.find(function(x){return x.readOnly});
+  if(_ro&&document.body.classList.contains('readonly')){alert('Mode lihat saja — trip undangan tidak bisa diubah.');return}
   var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
   var payer=document.getElementById('expPayer-'+tid).value;
   var amount=Number(document.getElementById('expAmount-'+tid).value||0);
@@ -1171,6 +1177,8 @@ function updatePlaneFields(){
   if(hint&&plane)hint.style.display='none';
 }
 function saveItem(){
+  var _ro=(typeof trips!=='undefined')&&trips.find(function(x){return x.readOnly});
+  if(_ro&&document.body.classList.contains('readonly')){alert('Mode lihat saja — trip undangan tidak bisa diubah.');return}
   let tid=document.getElementById('itemTrip').value;if(!tid){alert(t('alert_make_trip_first'));return}
   let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;
   let location=document.getElementById('itemLocation').value.trim(),booking=document.getElementById('itemBooking').value.trim().toUpperCase();
