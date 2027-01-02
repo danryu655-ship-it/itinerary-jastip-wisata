@@ -913,11 +913,38 @@ function openTripForm(){showTripForm=true;renderTrips();updateTripFormUI();let f
 let detailTab='itinerary';
 
 function tripMembers(tr){
-  if(!Array.isArray(tr.members)||!tr.members.length){
-    tr.members=['Rias'];
-    for(var i=1;i<peopleOf(tr);i++)tr.members.push('Teman '+i);
-  }
+  if(!Array.isArray(tr.members)||!tr.members.length)tr.members=['Rias'];
+  // bersihkan peserta contoh otomatis versi lama
+  tr.members=tr.members.filter(function(m){return !/^Teman \d+$/.test(m)});
+  if(!tr.members.length)tr.members=['Rias'];
   return tr.members;
+}
+function inviteTrip(tid){
+  var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
+  var data=exportTripData(tr);
+  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  var link='https://danryu655-ship-it.github.io/itinerary-jastip-wisata/#invite='+b64;
+  function done(){alert('Link undangan disalin. Kirim ke temanmu — dia membuka link itu, trip ini masuk ke HP-nya dan namanya tercatat sebagai peserta.\n\nCatatan: ini salinan trip, bukan edit bersama real-time.');}
+  if(navigator.share){navigator.share({title:tr.name,text:'Ikut trip '+tr.name+' di Liburan Seru',url:link}).catch(function(){});}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done).catch(function(){prompt('Salin link undangan:',link)});}
+  else prompt('Salin link undangan:',link);
+}
+function checkInviteLink(){
+  var m=location.hash.match(/#invite=([A-Za-z0-9\-_]+)/);if(!m)return;
+  try{
+    var b64=m[1].replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length%4)b64+='=';
+    var data=JSON.parse(decodeURIComponent(escape(atob(b64))));
+    history.replaceState(null,'',location.pathname);
+    if(!confirm('Kamu diundang ikut trip "'+(data.trip&&data.trip.name||'')+'". Masukkan trip ini ke Liburan Seru-mu?'))return;
+    var name=(prompt('Namamu sebagai peserta:')||'').trim();
+    handleImportText(JSON.stringify(data),0);
+    setTimeout(function(){
+      var tr=trips.find(function(x){return x.name===(data.trip&&data.trip.name)&&x.start===(data.trip&&data.trip.start)});
+      if(tr&&name){var mem=tripMembers(tr);if(mem.indexOf(name)<0)mem.push(name);save('ijw_trips',trips);renderAll();}
+    },400);
+  }catch(e){}
 }
 function addTripMember(tid){
   var tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;
@@ -935,7 +962,7 @@ function tripHeroHtml(tr){
    +'<p>'+fmtDateShort(tr.start)+' – '+fmtDateShort(tr.end)+' · '+escAttr(tr.city)+' · '+mem.length+' '+t('people_unit')+'</p>'
    +'<div class="th-people">'+avs+'<span>'+escAttr(mem.join(', '))+'</span>'
    +'<button class="th-share" onclick="addTripMember('+tr.id+')">'+t('th_add_member')+'</button>'
-   +'<button class="th-share" onclick="exportTrip('+tr.id+')">'+t('th_share')+'</button></div>'
+   +'<button class="th-share" onclick="inviteTrip('+tr.id+')">🔗 Undang via link</button></div>'
    +'<div class="th-ai"><input id="thAi-'+tr.id+'" placeholder="'+t('th_ai_ph')+'">'
    +'<button onclick="thAskAi('+tr.id+')">✨ AI</button></div></div>';
 }
@@ -1275,7 +1302,7 @@ function upAnimateExport(bytes){
  })();
 }
 var upImportArmed=false,upImportTimer=null;
-function exportTripData(tr){let h=tripHotel(tr);return {app:'Liburan Seru',formatVersion:1,trip:{name:tr.name,city:tr.city,start:tr.start,end:tr.end,budget:tr.budget||0,people:peopleOf(tr),currency:tr.currency||'IDR',notes:tr.notes||'',emoji:tr.emoji||undefined},items:(tr.items||[]).map(function(i){return {date:i.date,time:i.time,dur:i.dur||0,cat:i.cat,title:i.title,location:i.location||'',cost:i.cost||0,cur:i.cur||'IDR',mode:i.mode||'mobil',origin:i.origin||'',departTime:i.departTime||'',dist:i.dist==null?null:i.dist,travelMin:i.travelMin==null?null:i.travelMin,travelCost:i.travelCost==null?null:i.travelCost,travelCur:i.travelCur||i.cur||'IDR',travelSrc:i.travelSrc||undefined,notes:i.notes||''};}),hotel:h?{name:h.name||'',address:h.address||''}:{name:'',address:''},dayHotels:tr.dayHotels||{},packing:(tr.packing||[]).map(function(p){return {name:p.name,cat:p.cat,qty:p.qty||1,notes:p.notes||'',packed:!!p.packed};})};}
+function exportTripData(tr){let h=tripHotel(tr);return {app:'Liburan Seru',formatVersion:1,trip:{name:tr.name,city:tr.city,start:tr.start,end:tr.end,budget:tr.budget||0,people:peopleOf(tr),currency:tr.currency||'IDR',notes:tr.notes||'',emoji:tr.emoji||undefined,members:tripMembers(tr),expenses:tr.expenses||[]},items:(tr.items||[]).map(function(i){return {date:i.date,time:i.time,dur:i.dur||0,cat:i.cat,title:i.title,location:i.location||'',booking:i.booking||'',cost:i.cost||0,cur:i.cur||'IDR',mode:i.mode||'mobil',origin:i.origin||'',departTime:i.departTime||'',dist:i.dist==null?null:i.dist,travelMin:i.travelMin==null?null:i.travelMin,travelCost:i.travelCost==null?null:i.travelCost,travelCur:i.travelCur||i.cur||'IDR',travelSrc:i.travelSrc||undefined,notes:i.notes||''};}),hotel:h?{name:h.name||'',address:h.address||''}:{name:'',address:''},dayHotels:tr.dayHotels||{},packing:(tr.packing||[]).map(function(p){return {name:p.name,cat:p.cat,qty:p.qty||1,notes:p.notes||'',packed:!!p.packed};})};}
 function exportTrip(tid){let tr=trips.find(function(x){return String(x.id)===String(tid)});if(!tr)return;let json=JSON.stringify(exportTripData(tr),null,2);let bytes=new TextEncoder().encode(json).length;let anim=upStart('export');let blob=new Blob([json],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='Liburan Seru - '+safeFileName(tr.name)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);let st=document.getElementById('exportStatus-'+tid);if(st)st.textContent=t('export_done')+' \u2014 '+t('export_hint');showToast(t('export_done'));if(anim)setTimeout(function(){upAnimateExport(bytes)},260);}
 function exportFirstTrip(){if(!trips.length){showToast(t('alert_make_trip_first'));return}exportTrip(trips[0].id);}
 function triggerImport(){let f=document.getElementById('importTripFile');if(!f)return;if(!upStart('import'))return;upImportArmed=true;f.click();var onFocus=function(){window.removeEventListener('focus',onFocus);setTimeout(function(){if(upImportArmed){upImportArmed=false;upReset('import');}},300);};window.addEventListener('focus',onFocus);clearTimeout(upImportTimer);upImportTimer=setTimeout(function(){window.removeEventListener('focus',onFocus);if(upImportArmed){upImportArmed=false;upReset('import');}},15000);}
@@ -2817,6 +2844,7 @@ dockInit();
 aiBtnInit();
 /* ---- Offline: service worker + manifest (khusus web) ---- */
 if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('./sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}})}
+setTimeout(checkInviteLink,800);
 </script>
 </body>
 </html>
