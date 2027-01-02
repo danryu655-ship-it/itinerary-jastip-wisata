@@ -690,16 +690,16 @@ body.dark #landingGate{color:#eef7ff}
 <label data-i18n="lbl_pick_trip">Pilih trip</label><select id="itemTrip" onchange="prefillOrigin()"></select>
 <div class="row"><div><label data-i18n="lbl_date">Tanggal</label><input id="itemDate" type="date" onchange="prefillOrigin()"></div><div><label data-i18n="lbl_time">Jam mulai</label><input id="itemTime" type="time" value="09:00" onchange="prefillOrigin();updateTimePreview()" oninput="updateTimePreview()"></div></div>
 <p class="muted" style="margin-top:12px"><b data-i18n="travel_section_h">🧭 Perjalanan menuju aktivitas ini</b></p>
-<div class="row"><div><label data-i18n="lbl_duration">Durasi (menit)</label><input id="itemDur" type="number" min="0" value="60" oninput="updateTimePreview()"></div><div><label data-i18n="lbl_mode">Moda transportasi</label><select id="itemMode"><option value="jalan" data-i18n="mode_walk">Jalan kaki</option><option value="motor" data-i18n="mode_motor">Motor</option><option value="mobil" selected data-i18n="mode_car">Mobil</option><option value="kereta" data-i18n="mode_train">Kereta</option><option value="pesawat" data-i18n="mode_plane">Pesawat</option></select></div></div>
+<div class="row"><div><label data-i18n="lbl_duration">Durasi (menit)</label><input id="itemDur" type="number" min="0" value="60" oninput="updateTimePreview()"></div><div><label data-i18n="lbl_mode">Moda transportasi</label><select id="itemMode" onchange="updatePlaneFields()"><option value="jalan" data-i18n="mode_walk">Jalan kaki</option><option value="motor" data-i18n="mode_motor">Motor</option><option value="mobil" selected data-i18n="mode_car">Mobil</option><option value="kereta" data-i18n="mode_train">Kereta</option><option value="pesawat" data-i18n="mode_plane">Pesawat</option></select></div></div>
 <label data-i18n="lbl_origin">Titik berangkat</label><input id="itemOrigin" placeholder="cth: Hotel" data-i18n-ph="ph_origin" oninput="originAuto=false">
 <label data-i18n="lbl_dest">Tujuan / Lokasi</label><input id="itemLocation" placeholder="cth: Bandara Chubu Centrair, Nagoya" data-i18n-ph="ph_dest">
 <label data-i18n="lbl_booking">Nomor booking (wajib untuk pesawat)</label><input id="itemBooking" placeholder="cth: ABC123" data-i18n-ph="ph_booking" style="text-transform:uppercase">
-<label data-i18n="lbl_activity">Judul kegiatan</label><input id="itemTitle" placeholder="cth: Kastil Osaka" data-i18n-ph="ph_item_title">
-<div class="row"><div><label data-i18n="lbl_cat">Kategori</label><select id="itemCat"><option>wisata</option><option>makan</option><option>hotel</option><option>transport</option><option>belanja</option></select></div><div><label data-i18n="lbl_cost">Biaya</label><input id="itemCost" type="number" value="0"></div></div>
+<div id="titleWrap"><label data-i18n="lbl_activity">Judul kegiatan</label><input id="itemTitle" placeholder="cth: Kastil Osaka" data-i18n-ph="ph_item_title"></div>
+<div class="row" id="catCostRow"><div><label data-i18n="lbl_cat">Kategori</label><select id="itemCat"><option>wisata</option><option>makan</option><option>hotel</option><option>transport</option><option>belanja</option></select></div><div><label data-i18n="lbl_cost">Biaya</label><input id="itemCost" type="number" value="0"></div></div>
 <p class="muted" id="perPersonHint" style="display:none" data-i18n="per_person_hint">Biaya diisi per orang — total dihitung otomatis × jumlah orang.</p>
-<div class="row"><div><label data-i18n="lbl_cost_cur">Mata uang biaya</label><select id="itemCur" onchange="syncTravelCur()"></select></div><div><label data-i18n="lbl_dist">Jarak dari tempat sebelumnya (km)</label><input id="itemDist" type="number" min="0" step="0.1" placeholder="cth: 3.2" oninput="formTravelSrc='manual'"></div></div>
+<div class="row"><div id="costCurWrap"><label data-i18n="lbl_cost_cur">Mata uang biaya</label><select id="itemCur" onchange="syncTravelCur()"></select></div><div><label data-i18n="lbl_dist">Jarak dari tempat sebelumnya (km)</label><input id="itemDist" type="number" min="0" step="0.1" placeholder="cth: 3.2" oninput="formTravelSrc='manual'"></div></div>
 <div class="row"><div><label data-i18n="lbl_travel_min">Waktu tempuh (menit)</label><input id="itemTravelMin" type="number" min="0" placeholder="cth: 15" oninput="formTravelSrc='manual';updateTimePreview()"></div><div><label>&nbsp;</label><button class="ghost" type="button" onclick="calcTravelForm()" data-i18n="btn_map_calc" style="width:100%">🗺️ Hitung otomatis dari peta</button></div></div>
-<div class="row"><div><label data-i18n="lbl_travel_cost">Perkiraan Biaya</label><input id="itemTravelCost" type="number" min="0" placeholder="cth: 210"></div><div><label data-i18n="lbl_travel_cur">Mata uang perjalanan</label><select id="itemTravelCur" onchange="travelCurTouched=true"></select></div></div>
+<div class="row" id="travelCostRow"><div><label data-i18n="lbl_travel_cost">Perkiraan Biaya</label><input id="itemTravelCost" type="number" min="0" placeholder="cth: 210"></div><div><label data-i18n="lbl_travel_cur">Mata uang perjalanan</label><select id="itemTravelCur" onchange="travelCurTouched=true"></select></div></div>
 <div class="row"><div><label data-i18n="lbl_depart_time">Jam keberangkatan</label><input id="itemDepartTime" type="time" onchange="updateTimePreview()" oninput="updateTimePreview()"></div><div><label>&nbsp;</label><p class="muted" data-i18n="depart_hint">Opsional — boleh dikosongkan.</p></div></div>
 <p class="muted" id="timePreview"></p>
 <p class="muted" id="mapStatus"></p>
@@ -899,7 +899,8 @@ function setDayHotel(tid,d,val){let tr=trips.find(x=>String(x.id)===String(tid))
 function defaultOrigin(tr,d,ti){let prev=tr.items.filter(i=>i.date===d&&(i.time||'00:00')<(ti||'09:00')).sort((a,b)=>(a.time||'').localeCompare(b.time||''));if(prev.length)return prev[prev.length-1].title;return dayHotel(tr,d)||tripHotelAddr(tr)||'Hotel'}
 function itemOriginTitle(tr,its,idx){if(idx>0)return its[idx-1].title;let i=its[idx];return i.origin||dayHotel(tr,i.date)||tripHotelAddr(tr)||'Hotel'}
 let originAuto=true;let editingItem=null;let formSlot=null;
-function prefillOrigin(){let o=document.getElementById('itemOrigin');if(!o||!originAuto)return;let tid=document.getElementById('itemTrip').value;if(!tid)return;let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';o.value=defaultOrigin(tr,d,ti);updateItemFormUI()}
+function prefillOrigin(){let o=document.getElementById('itemOrigin');if(!o||!originAuto)return;let tid=document.getElementById('itemTrip').value;if(!tid)return;let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;let location=document.getElementById('itemLocation').value.trim(),booking=document.getElementById('itemBooking').value.trim().toUpperCase();
+  let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value||'09:00';o.value=defaultOrigin(tr,d,ti);updateItemFormUI()}
 function dayISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function daysBetween(a,b){let pa=String(a).split('-'),pb=String(b).split('-');let d=new Date(+pa[0],+pa[1]-1,+pa[2]),e=new Date(+pb[0],+pb[1]-1,+pb[2]);let out=[];while(d<=e){out.push(dayISO(d));d.setDate(d.getDate()+1)}return out}
 let editingTrip=null;
@@ -1090,7 +1091,7 @@ function openAddItem(tid,date){
   document.getElementById('itemDepartTime').value='';
   document.getElementById('mapStatus').textContent='';
   formTravelSrc='manual';originAuto=true;travelCurTouched=false;
-  renderAll();
+  renderAll();updatePlaneFields();
   document.getElementById('itemTrip').value=String(tr.id);
   prefillOrigin();
   document.getElementById('itemTitle').focus();
@@ -1117,7 +1118,7 @@ function openEditItem(tid,iid){
   document.getElementById('itemDepartTime').value=it.departTime||'';
   document.getElementById('mapStatus').textContent='';
   formTravelSrc=it.travelSrc||'manual';originAuto=false;travelCurTouched=!!it.travelCur;
-  renderAll();
+  renderAll();updatePlaneFields();
   document.getElementById('itemTrip').value=String(tr.id);
   updateItemFormUI();
   document.getElementById('itemTitle').focus();
@@ -1134,13 +1135,22 @@ function cancelItemEdit(){
   formTravelSrc='manual';originAuto=true;travelCurTouched=false;
   renderAll();updateItemFormUI();syncTravelCur();
 }
+
+function updatePlaneFields(){
+  var plane=document.getElementById('itemMode').value==='pesawat';
+  ['titleWrap','catCostRow','costCurWrap','travelCostRow'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.style.display=plane?'none':'';
+  });
+  var hint=document.getElementById('perPersonHint');
+  if(hint&&plane)hint.style.display='none';
+}
 function saveItem(){
   let tid=document.getElementById('itemTrip').value;if(!tid){alert(t('alert_make_trip_first'));return}
   let tr=trips.find(x=>String(x.id)===String(tid));if(!tr)return;
   let d=document.getElementById('itemDate').value||tr.start,ti=document.getElementById('itemTime').value,title=document.getElementById('itemTitle').value.trim(),cat=document.getElementById('itemCat').value,cost=Number(document.getElementById('itemCost').value||0),cur=document.getElementById('itemCur').value||'IDR',dur=Number(document.getElementById('itemDur').value||0),mode=document.getElementById('itemMode').value||'mobil',dist=parseFloat(document.getElementById('itemDist').value),tmin=parseInt(document.getElementById('itemTravelMin').value,10),origin=document.getElementById('itemOrigin').value.trim()||defaultOrigin(tr,d,ti),tcost=parseFloat(document.getElementById('itemTravelCost').value),tcur=document.getElementById('itemTravelCur').value||cur,dep=document.getElementById('itemDepartTime').value||'';
-  if(!title){alert(t('alert_fill_activity'));return}
-  let location=document.getElementById('itemLocation').value.trim(),booking=document.getElementById('itemBooking').value.trim().toUpperCase();
   if(mode==='pesawat'&&!booking){alert(t('alert_booking'));document.getElementById('itemBooking').focus();return}
+  if(mode==='pesawat'&&!title)title='Penerbangan '+(origin||'')+(location?' \u2192 '+location:'');
+  if(!title){alert(t('alert_fill_activity'));return}
   let data={date:d,time:ti,title:title,location:location,booking:booking,cat:cat,cost:cost,cur:cur,dur:dur,mode:mode,origin:origin,dist:isNaN(dist)?null:dist,travelMin:isNaN(tmin)?null:tmin,travelSrc:(isNaN(dist)&&isNaN(tmin))?null:formTravelSrc,travelCost:isNaN(tcost)?null:tcost,travelCur:tcur,departTime:dep};
   let it=null;
   if(editingItem&&String(editingItem.tid)===String(tid)){it=tr.items.find(x=>String(x.id)===String(editingItem.iid));editingItem=null;}
